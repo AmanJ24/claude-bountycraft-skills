@@ -144,8 +144,18 @@ User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until 
 
 ### XXE = DONE (2026-11-29; eval 6/9 green incl. EXPERT; 3 OOB labs Collaborator-limited). Autonomous run advances to OS Command Injection (queue item 3).
 
+### OS Command Injection (in progress, started 2026-11-29; autonomous run item 3/10)
+- [x] 1. Find + 2. Filter: 20 candidates in `sources/os-command-injection/_candidates.md`. Scope = OS command injection end to end: direct/in-band (separators `;|&&&||` newline, inline `$()`/backticks), blind (time-based ping/sleep, output-redirect to webroot, OOB DNS/HTTP exfil), second-order/stored, ARGUMENT/flag injection (CWE-88, distinct: inject flags into gm/convert/tar/curl/ssh/git/find/wget/zip/mvn), filter/WAF bypass (IFS, brace expansion, wildcards, quotes, hex, case), contexts (image processing ImageMagick/Ghostscript/ffmpeg, PDF/ExifTool, ping/dig tools, archive utils, CGI routers, network-device CLIs), Windows cmd.exe/PowerShell specifics, library sinks (Ruby Kernel#open pipe, Node exec vs execFile, PHP proc_open string), prevention (avoid shell, list-form execve, `--` sentinel, escapeshellarg not escapeshellcmd). Spine = PortSwigger + YesWeHack + PATT + HackTricks + Vaadata + OWASP defense + Vulnsy; real = Imgur gm-convert, Basecamp ImageMagick/Ghostscript, Synack eMerge blind-RCE-DNS, Ruby Net::FTP. AVOIDED the disputed/AI-slop curl H1 reports.
+- [x] 3. Scrape (2026-11-29, inline as Opus per model rule, no Sonnet 5.5 subagents): 11 source files in `sources/os-command-injection/` covering 15-20+ distinct (Vulnsy 07 folds ~48 payloads + argument-injection gadget table + 2024 CVE table; HackTricks 04 folds ~15 modern real cases incl. ExifTool/JVM/second-order; PATT 03 + OWASP 06 comprehensive). 4 disclosed real-world: 15 Imgur gm-convert argument-injection RCE (Critical, CVE-2016-10033 context), 16 Basecamp ImageMagick/Ghostscript upload RCE (CVE-2017-8291, $5k), 18 Ruby Net::FTP Kernel#open pipe RCE (CVE-2017-17405), 19 Synack eMerge E3 blind-RCE-over-DNS methodology (CVE-2019-7256). Scrape resolution + CVE corpus in `_candidates.md`. em-dash clean.
+- [ ] 4. Extract
+- [ ] 5. Synthesize
+- [ ] 6. Test (PS OS-command-injection labs: #1 simple in-band is fetch-driveable; #2 time-delay driveable via response timing; #3 output-redirect-to-webroot driveable (write file + GET it); #4/#5 blind OOB interaction + exfil need Burp Collaborator -> likely tooling-blocked like prior OOB labs, document honestly)
+- [ ] 7. Iterate
+- [ ] sources.md
+- [ ] Committed (WIP after scrape; completion after eval)
+
 ### Backlog (autonomous queue; see AUTONOMOUS RUN PLAN at top)
-- [ ] OS Command Injection, Insecure Deserialization, File Upload, Path Traversal, CSRF, CORS, Web Cache Poisoning, Prototype Pollution
+- [ ] Insecure Deserialization, File Upload, Path Traversal, CSRF, CORS, Web Cache Poisoning, Prototype Pollution
 - Note (2026-11-17): user added Burp MCP -> single-packet attack (race), Collaborator/OOB (blind SSRF), Intruder (blind SQLi) now possible for evals. Offer to retro-validate race limit-overrun green banner.
 
 ## Future (not in pilot, do not build without explicit ask)
