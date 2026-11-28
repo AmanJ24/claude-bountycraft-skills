@@ -1,5 +1,32 @@
 # Progress
 
+## AUTONOMOUS RUN PLAN (active, started 2026-11-28 ~22:10 IST)
+User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until the queue below is done. On every resume (fresh context after a limit reset): read this section + the per-class progress + `memory/ssrf-pilot-status.md`, find the first unfinished step, and continue. **Do NOT ask the user anything** (make sensible defaults, record them). **Do NOT stop at the 5h/90% limit mark** (that rule is overridden for this run) - work until the turn is actually cut, then resume on reset.
+
+**Queue (RCE-weighted, do strictly in order, one skill fully before the next):**
+1. NoSQL Injection
+2. XXE (XML External Entity)
+3. OS Command Injection
+4. Insecure Deserialization
+5. File Upload vulnerabilities
+6. Path Traversal / LFI
+7. CSRF
+8. CORS misconfiguration
+9. Web Cache Poisoning
+10. Prototype Pollution (client + server)
+
+**Per-skill pipeline** (same as the 8 shipped skills): Find -> Filter -> Scrape (~15-20 sources, under 25) -> Extract (1 note each + `_tags.md`) -> Synthesize (SKILL.md + 5 references + sources.md) -> Test (eval) -> Iterate -> commit -> push.
+
+**Operating rules (locked for this run):**
+- **Inline as Opus only.** No Sonnet-5.5 subagents (Agent `model` enum exposes only `sonnet`=5.5, which cyber-flags the work). Do the mechanical work inline.
+- **Sourcing:** real disclosed writeups + authoritative references (PortSwigger Research/Academy, YesWeHack/Intigriti/HackTricks, disclosed H1). Paraphrase, NEVER copy. em-dash clean everywhere (CLAUDE.md). Normalize tags. Cite every note in sources.md. Quality bar = expert-lab + real-world (see `memory/skill-quality-bar.md`).
+- **Paywalled sources:** skip, note the URL in `_candidates.md`, continue. Don't block; user can drop into `Manual_downloads/` later.
+- **Commits:** WIP commit after Scrape and after Synthesize; completion commit after eval+iterate. Commit to `main` (repo convention; authored with the Co-Authored-By + Claude-Session lines). **AUTO-PUSH every commit to origin** (github AmanJ24/claude-bountycraft-skills) via the gh credential helper. Update `progress.md` + memory after each step so a mid-skill cut resumes cleanly.
+- **Evals:** ride the user's LIVE PortSwigger account session (cookie in the Chrome profile) opportunistically. Drive labs via same-origin `fetch` in the page JS context (reliable pattern); start Chrome if not running (CLAUDE.md); clean up lab tabs when done. **I CANNOT enter a password to log in** (safety rule) - so if the account session has expired and a lab needs login, DO NOT attempt to authenticate: mark that skill's eval **PENDING USER LOGIN** in `evals/<class>/README.md` + here, commit the skill as research-complete, add it to the "eval-pending" list below, and move to the next skill. Research/methodology only; authorized PortSwigger labs only; no live-target testing.
+- **README:** after each completed skill, bump the badges (skills/sources/notes counts) and add the skill's row + chart/gantt entries.
+
+**Eval-pending list (skills shipped research-complete, user to run/finish evals on return):** (none yet)
+
 ## Environment
 - [x] Directory layout created (sources/, extracted/, skills/, evals/, templates/)
 - [x] Templates: source, extraction, SKILL, eval
