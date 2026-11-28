@@ -123,12 +123,14 @@ User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until 
 ### NoSQL Injection (in progress, started 2026-11-28; autonomous run item 1/10)
 - [x] 1. Find + 2. Filter: 16 candidates in `sources/nosqli/_candidates.md`. Scope = NoSQLi end to end: detect (syntax-injection fuzz, operator injection JSON-body vs bracket notation, boolean differential), operator injection (`$ne`/`$gt`/`$regex`/`$in`/`$exists`/`$or` auth bypass + record selection), syntax injection / server-side JS (`$where`/`mapReduce`/`$function` boolean+time oracle, error-based exfil, RCE/DoS), blind extraction (`$regex` char-by-char, `$where`+`Object.keys` field enum, time-based), contexts (JSON body, bracket/dot params, GraphQL, Mongoose ORM `populate.match`, PHP operator-replacement), engines (MongoDB primary + Redis/CouchDB/Cassandra), prevention. Spine = PortSwigger Academy + 3 labs (detect/bypass-auth/extract-unknown-fields) + Intigriti + HackTricks + PayloadsAllTheThings + Invicti cheat sheet + SentinelOne. Real: Rocket.Chat H1 #1130874 ($where RCE) + CVE-2021-22911 ($regex token takeover) + Mongoose CVE-2024-53900/CVE-2025-23061. SQLi is the sibling (cross-ref sqli skill). 4 PortSwigger NoSQLi labs are all JSON/param-based -> driveable via fetch (good eval targets, no OOB/cookie blockers expected).
 - [x] 3. Scrape (2026-11-28, inline as Opus): 12 source files in `sources/nosqli/` covering ~15 distinct sources (PS labs 02/03/04 folded into 01). Engines: MongoDB (deep) + CouchDB/Redis/Cassandra/Elasticsearch/Memcached/Neo4j-Cypher/Mongoose-ODM/GraphQL. Techniques: operator injection (auth bypass), syntax/$where JS exec, blind (boolean/time/$regex/Object.keys), novel error-based (SensePost), second-order, PHP operator-replacement, bracket-notation, duplicate-key. Real: Rocket.Chat CVE-2021-22910 RCE chain (14), Mongoose CVE-2024-53900/CVE-2025-23061, CouchDB CVE-2017-12635/12636, Aquila CMS CVE-2024-48573, Cockpit $func RCE. Scrape resolution in `_candidates.md`. em-dash clean.
-- [ ] 4. Extract
-- [ ] 5. Synthesize
-- [ ] 6. Test
-- [ ] 7. Iterate
-- [ ] sources.md
-- [ ] Committed
+- [x] 4. Extract (2026-11-28, inline as Opus): 12 notes in `extracted/nosqli/` + `_tags.md` (normalized; CVE index). em-dash clean.
+- [x] 5. Synthesize (2026-11-28, Opus): SKILL.md (69 lines) + 5 references (detection-and-contexts, operator-injection, server-side-js-and-syntax, blind-and-extraction, engines-orm-and-reporting) + sources.md. Spine = "operator injection (object where a string was expected) vs syntax injection (break the query / run $where JS); detect -> classify -> exploit; read back via reflected/boolean/timing/error channel". All 12 notes cited. CVEs woven in. em-dash clean.
+- [x] 6. Test (2026-11-28, agent-driven via same-origin fetch, rode the user's live PortSwigger session): **4/4 PortSwigger NoSQLi labs GREEN**. case-01 detect (syntax override `'||1||'` shows unreleased), case-02 operator auth bypass (`{"$regex":"admin.*"}`), case-03 extract-data (`$where` boolean oracle, 8-char password char-by-char), case-04 extract-unknown-fields (`$where` + `Object.keys` found `resetPwdToken`, extracted 16-char token, reset carlos's password, logged in). Details in `evals/nosqli/README.md`.
+- [x] 7. Iterate: no skill gap surfaced; all 4 labs solved directly from the methodology. Harness notes recorded (fetch-driven, in-page secret handling, 45s chunking, single-use reset token).
+- [x] sources.md
+- [x] Committed (completion commit below; auto-pushed)
+
+### NoSQLi = DONE (2026-11-28; eval 4/4 green). Autonomous run advances to XXE (queue item 2).
 
 ### Backlog (autonomous queue; see AUTONOMOUS RUN PLAN at top)
 - [ ] XXE, OS Command Injection, Insecure Deserialization, File Upload, Path Traversal, CSRF, CORS, Web Cache Poisoning, Prototype Pollution
