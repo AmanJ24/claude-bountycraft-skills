@@ -83,8 +83,18 @@
 - [x] sources.md
 - [ ] Committed (completion commit pending; README stays as-is, already covers 6 skills)
 
+### SSTI (in progress, started 2026-11-28)
+- [x] 1. Find + 2. Filter: 24 candidates in `sources/ssti/_candidates.md`. Scope = SSTI end to end: detect/identify (polyglot, engine fingerprint tree), engine-specific exploitation (Jinja2/Mako/Tornado, Twig/Smarty/Blade, FreeMarker/Velocity/Groovy, ERB, Handlebars/EJS/lodash, Razor, Go), Jinja2 object traversal + sandbox escape, filter/WAF bypass (`?lower_abc`, `|attr`, request indirection), blind/OOB + error-based-blind (novel) + second-order/stored (email templates, double-render), escalation (RCE/file-read/SSRF). Spine = Kettle PortSwigger Research + BH US-15 + Academy + YesWeHack/Intigriti/Cobalt/OWASP-WSTG + "Successful Errors" blind whitepaper + PayloadsAllTheThings. Real: Synack FreeMarker, Gaurav $1200, Root-Me blind-filter, MeetCyber meta. H1: uber Jinja2 $10k, Shopify email-template $10k, Unikrn Smarty, Glovo signup-name, lodash, Acronis self-DoS (FP example). CSTI cross-referenced to `xss`, not duplicated; SpEL/OGNL noted adjacent.
+- [x] 3. Scrape (2026-11-28, inline as Opus per model rule, no Sonnet 5.5 subagents): 15 sources in `sources/ssti/` (within 15-25 target, full sub-variant coverage). Spine 01 Kettle PortSwigger Research (= cand 02) + 03/04 Academy + 05 Intigriti + 07 Vaadata; engines 06 YesWeHack (no-quote RCE 8 engines) + 14 Synack FreeMarker (?lower_abc, stored email); sandbox 15 (PS custom-exploit lab user.setAvatar/gdprDelete) + 05 (_context enum); blind 10 Successful Errors (Error-Based + Boolean-Error-Based Blind, novel, SSTImap); real RCE 19 uber Jinja2 $10k / 20 Shopify Handlebars $10k / 21 Unikrn Smarty / 23 lodash CVE-2021-23337; stored 17 Gaurav Jinja2 $1200; false-positive 24 Acronis (CSTI-not-SSTI self-DoS). Scrape resolution + deferred list in `_candidates.md`. em-dash clean.
+- [x] 4. Extract (2026-11-28, inline as Opus): 15 notes in `extracted/ssti/` + `_tags.md` (normalized). em-dash + Source checks clean.
+- [x] 5. Synthesize (2026-11-28, Opus): SKILL.md (72 lines) + 5 references (detection-and-identification, engine-payloads, sandbox-escape-and-object-chains, blind-and-filter-bypass, attack-surfaces-and-reporting) + sources.md. Spine = "is it evaluated server-side, which engine, what can I reach from inside it; Detect->Identify->Read/Explore/Attack". All 15 notes cited. CSTI gated as the key false positive (cross-ref xss). em-dash clean.
+- [ ] 6. Test: planned 7 PortSwigger SSTI eval cases in `evals/ssti/README.md` (ERB basic, code-context, using-documentation, unknown-lang-documented-exploit/Handlebars, info-disclosure-via-objects, EXPERT sandboxed Freemarker, EXPERT custom-exploit Jinja2). Not yet run (needs Chrome + user's PortSwigger session).
+- [ ] 7. Iterate
+- [x] sources.md
+- [ ] Committed (WIP commit after synthesize; completion commit after eval)
+
 ### Backlog
-- [ ] SSTI
+- [ ] NoSQLi (cross-referenced from SQLi scope)
 - Note (2026-11-17): user added Burp MCP -> single-packet attack (race), Collaborator/OOB (blind SSRF), Intruder (blind SQLi) now possible for evals. Offer to retro-validate race limit-overrun green banner.
 
 ## Future (not in pilot, do not build without explicit ask)
