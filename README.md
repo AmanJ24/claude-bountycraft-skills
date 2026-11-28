@@ -7,9 +7,9 @@
 <br/>
 
 ![Phase](https://img.shields.io/badge/phase-research%20only-7F00FF?style=for-the-badge&logo=bugcrowd&logoColor=white)
-![Skills](https://img.shields.io/badge/skills-9-E100FF?style=for-the-badge)
-![Sources](https://img.shields.io/badge/sources-198-8B5CF6?style=for-the-badge)
-![Notes](https://img.shields.io/badge/extracted%20notes-177-A855F7?style=for-the-badge)
+![Skills](https://img.shields.io/badge/skills-10-E100FF?style=for-the-badge)
+![Sources](https://img.shields.io/badge/sources-212-8B5CF6?style=for-the-badge)
+![Notes](https://img.shields.io/badge/extracted%20notes-191-A855F7?style=for-the-badge)
 ![Validated](https://img.shields.io/badge/validated-PortSwigger%20labs-22C55E?style=for-the-badge&logo=portswigger&logoColor=white)
 
 </div>
@@ -40,6 +40,7 @@ The goal: hand an agent (or a human hunter) a single lean file that teaches how 
 | 🗄️ **SQL Injection** | In-band / blind / OOB / RCE | ✅ Complete | `██████████` 100% | 16 | 16 | 5/5 in-band green |
 | 🧪 **SSTI** | Template injection → RCE | ✅ Complete | `██████████` 100% | 15 | 15 | **2/2 EXPERT green** |
 | 🍃 **NoSQLi** | MongoDB operator / $where / RCE | ✅ Complete | `██████████` 100% | 15 | 12 | **4/4 green** |
+| 📄 **XXE** | XML external entity → file/SSRF/RCE | ✅ Complete | `██████████` 100% | 14 | 14 | **6/9 green** (incl. EXPERT) |
 
 <sub>Lab results are PortSwigger labs driven end to end. "proven" / "technique proven" means the method was demonstrated but the final green banner was blocked by a harness limit (out of band callbacks, the single packet attack, or JS execution timeouts), not by a gap in the skill. Details live in each skill's `evals/` folder.</sub>
 
@@ -90,6 +91,7 @@ pie showData
     "SQL Injection" : 16
     "SSTI" : 15
     "NoSQLi" : 12
+    "XXE" : 14
 ```
 
 ---
@@ -164,8 +166,9 @@ gantt
     SQL Injection     :done, 0, 1
     SSTI              :done, 0, 1
     NoSQL Injection   :done, 0, 1
+    XXE               :done, 0, 1
     section Backlog
-    XXE               :0, 1
+    OS Command Injection :0, 1
 ```
 
 **Phase 2 and 3 (future, gated):** assistive mode where a skill suggests an exact request for a human to fire manually, then a tightly controlled semi autonomous mode where the target is passed in explicitly each run, a scope file is checked before anything fires, and hard rate limits apply. Not built unless deliberately requested.
