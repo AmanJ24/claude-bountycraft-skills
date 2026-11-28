@@ -48,7 +48,7 @@ The Kettle methodology: **Detect -> Identify -> Exploit (Read, Explore, Attack)*
 When auto-escaping, quote filters, sandboxes, or keyword blocklists get in the way, native engine features rebuild what you need (notes 06, 14, 05, 15). Summary; full list in `references/blind-and-filter-bypass.md`.
 - **No quotes / auto-escape:** build strings from numbers - Python/Mako/Smarty/Blade `chr()`, Groovy `(char)`, FreeMarker `?lower_abc`/`?upper_abc`, Jinja2 globals-string slicing, Twig `block`+`_charset`+`split`+`map`.
 - **Keyword blocklist:** char-building reconstructs the blocked token (FreeMarker `?lower_abc` beat an "un-allowed content" filter); `|attr()` / `request`-indirection in Jinja2.
-- **Sandbox:** chain an allowed object/method back to the runtime (Twig `_self.displayBlock` / `|sort`/`|map` filter-as-function; Velocity `$class.inspect`; developer-supplied objects).
+- **Sandbox:** chain an allowed object/method back to the runtime (Twig `_self.displayBlock` / `|sort`/`|map` filter-as-function; Velocity `$class.inspect`; developer-supplied objects). On a hardened engine that blacklists the *execution* primitives but leaves *lookups* open (e.g. modern FreeMarker `DefaultMemberAccessPolicy`: `newInstance`/`invoke` blocked, `getProtectionDomain`/`loadClass`/`getMethod` allowed), drop reflection and chain direct getters to a static file read (`...getProtectionDomain().getCodeSource().getLocation()...openStream().readAllBytes()`).
 - **Blind (no rendered output):** time-based (`sleep`), error-based (reflect output in an error, e.g. Python `getattr("",OUTPUT)`), boolean-error-based blind (conditional error), and generic detection `(1/0).zxy.zxy`.
 
 ## 5. Common false positives
