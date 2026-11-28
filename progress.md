@@ -132,8 +132,18 @@ User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until 
 
 ### NoSQLi = DONE (2026-11-28; eval 4/4 green). Autonomous run advances to XXE (queue item 2).
 
+### XXE (in progress, started 2026-11-29; autonomous run item 2/10)
+- [x] 1. Find + 2. Filter: 19 candidates in `sources/xxe/_candidates.md`. Scope = XXE end to end: classic in-band file read, SSRF (incl. cloud metadata/IMDS), blind OOB exfil (external DTD + parameter entities), error-based (remote + local-DTD reuse), DoS (Billion Laughs / Quadratic / Parameter Laughs), hidden surface (XInclude, file upload SVG/DOCX/XLSX/PPTX, content-type pivot JSON->XML, SAML/SOAP/RSS), protocols (file/http/ftp/gopher/jar/netdoc/data/php-wrappers/expect), WAF bypass (UTF-16/UTF-7, HTML-entity, CDATA-wrap, parameter-entity indirection), escalation to RCE (PHP expect/phar, Java XMLDecoder/Axis-deploy, XSLT Saxon), second-order, prevention per-parser (Java/.NET/PHP/Python/libxml2). Spine = PortSwigger Academy (topic + blind) + web-in-security RUB DTD taxonomy + PayloadsAllTheThings + YesWeHack + Intigriti + HackTricks + OWASP prevention + chs.us CVE corpus.
+- [x] 3. Scrape (2026-11-29, inline as Opus per model rule, no Sonnet 5.5 subagents): 14 source files in `sources/xxe/` covering 15-20+ distinct sources. 01 PS topic, 02 PS blind (OOB/error/local-DTD), 03 YesWeHack (parsers-hide, file-upload, content-type, SSRF-IMDS, RCE wrappers, bypasses), 04 Intigriti (external-DTD filter bypass, UTF-7, expect/phar/filter, second-order), 05 PATT (full payload arsenal, exotic files DOCX/XLSX/SVG/SOAP, DoS, tools), 06 HackTricks (jar: upload-hold trick, RSS, system-DTD), 07 OWASP prevention (per-parser defaults: Java/.NET4.5.2/PHP/Python/libxml2.9), 08 Invicti OOB, 11 web-in-security (RUB academic taxonomy: DoS/classic/evolved/OOB/SSRF/schema/XInclude/XSLT + CDATA-wrap + attribute-value + netdoc), 12 chs.us (~20 CVE corpus + Honoki/Bugcrowd chains + GeoNetwork Saxon-XSLT RCE + SYSTEM URI schemes), 13 OPSWAT SVG (CVE-2020-10799 svglib/lxml resolve_entities). Real H1: 15 drchrono (C-CDA import->file read), 17 DoD PeopleSoft (CVE-2017-3548, XXE->SSRF localhost->Axis deploy->RCE), 19 Ping Identity (SAML metadata import->SSRF oracle). Deferred (coverage saturated): 09 h3xStream (JS-only render), 10/14/16/18 (ASP.NET/ftp-exfil surfaces already covered). Scrape resolution + CVE corpus in `_candidates.md`. em-dash clean.
+- [ ] 4. Extract
+- [ ] 5. Synthesize
+- [ ] 6. Test (PS XXE labs: file-read + SSRF are in-band fetch-driveable; blind OOB/parameter-entity + error-based-via-external-DTD need a public attacker-DTD host + Collaborator -> likely tooling-blocked like prior OOB labs, document honestly; local-DTD-reuse + XInclude + file-upload may be driveable)
+- [ ] 7. Iterate
+- [ ] sources.md
+- [ ] Committed (WIP after scrape; completion after eval)
+
 ### Backlog (autonomous queue; see AUTONOMOUS RUN PLAN at top)
-- [ ] XXE, OS Command Injection, Insecure Deserialization, File Upload, Path Traversal, CSRF, CORS, Web Cache Poisoning, Prototype Pollution
+- [ ] OS Command Injection, Insecure Deserialization, File Upload, Path Traversal, CSRF, CORS, Web Cache Poisoning, Prototype Pollution
 - Note (2026-11-17): user added Burp MCP -> single-packet attack (race), Collaborator/OOB (blind SSRF), Intruder (blind SQLi) now possible for evals. Offer to retro-validate race limit-overrun green banner.
 
 ## Future (not in pilot, do not build without explicit ask)
