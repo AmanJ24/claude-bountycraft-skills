@@ -120,8 +120,18 @@ User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until 
 - [x] sources.md
 - [x] Committed (WIP `ee545e1` after synthesize; completion commit after eval + backfill)
 
-### Backlog
-- [ ] NoSQLi (cross-referenced from SQLi scope)
+### NoSQL Injection (in progress, started 2026-11-28; autonomous run item 1/10)
+- [x] 1. Find + 2. Filter: 16 candidates in `sources/nosqli/_candidates.md`. Scope = NoSQLi end to end: detect (syntax-injection fuzz, operator injection JSON-body vs bracket notation, boolean differential), operator injection (`$ne`/`$gt`/`$regex`/`$in`/`$exists`/`$or` auth bypass + record selection), syntax injection / server-side JS (`$where`/`mapReduce`/`$function` boolean+time oracle, error-based exfil, RCE/DoS), blind extraction (`$regex` char-by-char, `$where`+`Object.keys` field enum, time-based), contexts (JSON body, bracket/dot params, GraphQL, Mongoose ORM `populate.match`, PHP operator-replacement), engines (MongoDB primary + Redis/CouchDB/Cassandra), prevention. Spine = PortSwigger Academy + 3 labs (detect/bypass-auth/extract-unknown-fields) + Intigriti + HackTricks + PayloadsAllTheThings + Invicti cheat sheet + SentinelOne. Real: Rocket.Chat H1 #1130874 ($where RCE) + CVE-2021-22911 ($regex token takeover) + Mongoose CVE-2024-53900/CVE-2025-23061. SQLi is the sibling (cross-ref sqli skill). 4 PortSwigger NoSQLi labs are all JSON/param-based -> driveable via fetch (good eval targets, no OOB/cookie blockers expected).
+- [x] 3. Scrape (2026-11-28, inline as Opus): 12 source files in `sources/nosqli/` covering ~15 distinct sources (PS labs 02/03/04 folded into 01). Engines: MongoDB (deep) + CouchDB/Redis/Cassandra/Elasticsearch/Memcached/Neo4j-Cypher/Mongoose-ODM/GraphQL. Techniques: operator injection (auth bypass), syntax/$where JS exec, blind (boolean/time/$regex/Object.keys), novel error-based (SensePost), second-order, PHP operator-replacement, bracket-notation, duplicate-key. Real: Rocket.Chat CVE-2021-22910 RCE chain (14), Mongoose CVE-2024-53900/CVE-2025-23061, CouchDB CVE-2017-12635/12636, Aquila CMS CVE-2024-48573, Cockpit $func RCE. Scrape resolution in `_candidates.md`. em-dash clean.
+- [ ] 4. Extract
+- [ ] 5. Synthesize
+- [ ] 6. Test
+- [ ] 7. Iterate
+- [ ] sources.md
+- [ ] Committed
+
+### Backlog (autonomous queue; see AUTONOMOUS RUN PLAN at top)
+- [ ] XXE, OS Command Injection, Insecure Deserialization, File Upload, Path Traversal, CSRF, CORS, Web Cache Poisoning, Prototype Pollution
 - Note (2026-11-17): user added Burp MCP -> single-packet attack (race), Collaborator/OOB (blind SSRF), Intruder (blind SQLi) now possible for evals. Offer to retro-validate race limit-overrun green banner.
 
 ## Future (not in pilot, do not build without explicit ask)
