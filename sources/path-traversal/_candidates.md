@@ -63,5 +63,12 @@ pure "I found ?file=../../etc/passwd" posts with no depth (keep one short one, #
 pattern). Avoid AI-slop/TryHackMe-walkthrough-only pages except as the spine cross-check.
 Aim 15-20 distinct. em-dash clean.
 
-## Scrape resolution
-(filled during scrape)
+## Scrape resolution (2026-11-29)
+10 source files saved (01-06, 08, 11, 12, 16). Coverage 15-20+ distinct.
+- Spine: 01 PortSwigger (6 labs = the bypass ladder: simple, absolute, nested `....//`, superfluous-URL-decode `%2e%2e%2f`/`%252e`, start-of-path, null-byte+ext).
+- LFI->RCE core: 02 HackTricks (wrappers php://filter/data/expect/input/phar/zip, filter-chain LFI2RCE, log poisoning + access-log token theft, /proc/self/environ, /proc/PID/fd, PHP session, mail, top-25 params, os.path.join absolute-path trick, Java dir-listing), 04 bblabs (filter-bypass table, phar deser, SSH auth.log poisoning, Node path-normalization desync, avatar+include, non-PHP stacks), 03 Lashin (php://filter base64/zlib + filter-chain, log poisoning), 05 infosecwriteups (PHP session poisoning + log + wrapper chaining), 06 Wordfence (WP plugin/theme LFI sinks, wp-config via php://filter).
+- Payload/encoding reference: 08 (PATT/OWASP encodings, interesting files Linux/Windows/cloud, prove-and-stop).
+- Write-side twin: 16 Zip-Slip (archive-extraction traversal -> arbitrary write -> RCE).
+- Real-world disclosed: 11 GitLab #827052 $19k (vakzz, UploadsRewriter file-COPY traversal -> secret_key_base -> Marshal-cookie RCE), 12 Grafana CVE-2021-43798 (unauth `/public/plugins/<id>/..%2f..` arbitrary read, mass-exploited 0-day).
+- NOT scraped (coverage saturated): bug-bounty-handbook ch15 (overlaps file-upload + 02/04), verylazytech/jebitok/abdelaala (overlap), curl file:// #3445174 + Lichess #3181066 (folded as report-corpus refs - same primitive), theindiannetwork $700 (thin). Backfill if a gap surfaces.
+- CVE/report corpus: GitLab #827052, Grafana CVE-2021-43798, curl file:// #3445174, Lichess #3181066, Apache CVE-2021-41773/42013 (path-normalization traversal->RCE), tarfile CVE-2007-4559 (zip-slip class).
