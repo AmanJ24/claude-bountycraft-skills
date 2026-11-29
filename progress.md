@@ -195,8 +195,16 @@ User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until 
 - [x] 6. Test (2026-11-29): **3/3 GREEN on the HARDEST CSRF labs** (CSRF has no EXPERT tier; user instruction = skip easy labs, drive only the hard ones). All agent-driven live via exploit-server + simulated-victim delivery, validated on my own account first: (1) **SameSite Lax bypass via method override** - top-level GET nav to change-email with `_method=POST`; (2) **SameSite Strict bypass via client-side redirect** [hardest] - `redirectOnConfirmation('/post')` gadget + path-traversal `postId=1/../../my-account/change-email?email=..%26submit=1` makes the sensitive request same-site; (3) **CSRF token duplicated in cookie** - CRLF `Set-Cookie` injection via `/?search=` plants a known csrf cookie, then form submits with matching body token (double-submit not session-bound). Exploit-server DELIVER_TO_VICTIM is fully driveable in-agent. See `evals/csrf/README.md`. No skill gap surfaced.
 - [x] 7. Iterate: none needed; methodology drove all three first try. sources.md complete. Completion commit = this run.
 
+### CORS misconfiguration (in progress, started 2026-11-29; autonomous run item 8/10)
+- [x] 1. Find + 2. Filter: ~12 candidates in `sources/cors/_candidates.md`. Scope = CORS misconfigs that let a malicious origin READ a credentialed cross-origin response (steal PII/API keys/CSRF tokens/session -> often ATO). Spine = Kettle "CORS for Bitcoins and bounties" + PortSwigger Academy (3 labs). Sub-variants: origin reflection, trusted null (sandboxed iframe), weak allowlist/regex (suffix/prefix/underscore/Safari-chars), trust-all-subdomains + subdomain XSS/takeover, insecure-protocol MITM, intranet/PNA pivot, DNS rebinding, XSSI/JSONP, Vary:Origin cache poisoning. Cross-ref csrf/xss/access-control/ssrf.
+- [x] 3. Scrape (2026-11-29, inline as Opus): 7 source files covering 15-20+ distinct. 01 Kettle research, 02 PortSwigger Academy (3 labs), 03 Intigriti advanced, 04 HackTricks catalogue, 06 PayloadPlayground. Real: 05 H1 #3081691 Hostinger 1-click ATO (subdomain XSS -> token theft), 07 H1 #1092125 DoD wp-json CORS -> user enum. Scrape resolution in `_candidates.md`. em-dash clean.
+- [ ] 4. Extract (7 notes + `_tags.md`) - NEXT STEP.
+- [ ] 5. Synthesize (SKILL.md + 5 refs + sources.md). Planned refs: recognizing-and-surfaces, origin-validation-bypasses, null-and-subdomain-trust, exploitation-and-impact, prevention-and-reporting. Spine = "the server lets an attacker-chosen origin READ a credentialed response; find how it decides ACAO (reflect/null/weak-allowlist/subdomain-trust), satisfy it, then fetch(creds:include) and exfiltrate the secret -> API key/token/PII -> ATO".
+- [ ] 6. Test (PS CORS labs: basic origin reflection + trusted null are driveable via exploit-server delivery like CSRF; trusted-insecure-protocol needs MITM = harness-limited. Per user: focus hard labs.)
+- [ ] 7. Iterate / sources.md / completion commit
+
 ### Backlog (autonomous queue; see AUTONOMOUS RUN PLAN at top)
-- [ ] CORS, Web Cache Poisoning, Prototype Pollution
+- [ ] Web Cache Poisoning, Prototype Pollution
 - Note (2026-11-17): user added Burp MCP -> single-packet attack (race), Collaborator/OOB (blind SSRF), Intruder (blind SQLi) now possible for evals. Offer to retro-validate race limit-overrun green banner.
 
 ## Future (not in pilot, do not build without explicit ask)
