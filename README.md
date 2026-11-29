@@ -7,9 +7,9 @@
 <br/>
 
 ![Phase](https://img.shields.io/badge/phase-research%20only-7F00FF?style=for-the-badge&logo=bugcrowd&logoColor=white)
-![Skills](https://img.shields.io/badge/skills-15-E100FF?style=for-the-badge)
-![Sources](https://img.shields.io/badge/sources-261-8B5CF6?style=for-the-badge)
-![Notes](https://img.shields.io/badge/extracted%20notes-255-A855F7?style=for-the-badge)
+![Skills](https://img.shields.io/badge/skills-16-E100FF?style=for-the-badge)
+![Sources](https://img.shields.io/badge/sources-268-8B5CF6?style=for-the-badge)
+![Notes](https://img.shields.io/badge/extracted%20notes-262-A855F7?style=for-the-badge)
 ![Validated](https://img.shields.io/badge/validated-PortSwigger%20labs-22C55E?style=for-the-badge&logo=portswigger&logoColor=white)
 
 </div>
@@ -46,6 +46,7 @@ The goal: hand an agent (or a human hunter) a single lean file that teaches how 
 | 📤 **File Upload** | Web shell → RCE, SVG XSS/XXE/SSRF, polyglot | ✅ Complete | `██████████` 100% | 11 | 10 | **7/7 green** (incl. 2 EXPERT) |
 | 🗂️ **Path Traversal / LFI** | Arbitrary read, LFI → RCE, Zip-Slip | ✅ Complete | `██████████` 100% | 10 | 10 | **6/6 green** |
 | 🎭 **CSRF** | Token/SameSite/method bypass → ATO | ✅ Complete | `██████████` 100% | 13 | 13 | **3/3 green** (hardest labs) |
+| 🌐 **CORS** | Origin reflection/null/subdomain → ATO | ✅ Complete | `██████████` 100% | 7 | 7 | **1/1 green** (hard driveable) |
 
 <sub>Lab results are PortSwigger labs driven end to end. "proven" / "technique proven" means the method was demonstrated but the final green banner was blocked by a harness limit (out of band callbacks, the single packet attack, or JS execution timeouts), not by a gap in the skill. Details live in each skill's `evals/` folder.</sub>
 
@@ -179,8 +180,9 @@ gantt
     File Upload :done, 0, 1
     Path Traversal / LFI :done, 0, 1
     CSRF :done, 0, 1
+    CORS :done, 0, 1
     section Backlog
-    CORS :0, 1
+    Web Cache Poisoning :0, 1
 ```
 
 **Phase 2 and 3 (future, gated):** assistive mode where a skill suggests an exact request for a human to fire manually, then a tightly controlled semi autonomous mode where the target is passed in explicitly each run, a scope file is checked before anything fires, and hard rate limits apply. Not built unless deliberately requested.
