@@ -172,12 +172,12 @@ User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until 
 ### File Upload (in progress, started 2026-11-29; autonomous run item 5/10)
 - [x] 1. Find + 2. Filter: 13 candidates in `sources/file-upload/_candidates.md`. Scope = file upload end to end. Impact: RCE (web shell where the stack executes uploaded content), stored XSS (SVG/HTML same-origin), XXE/SSRF (SVG/office/XML parsers), path traversal (filename `../`), DoS, overwrite. Validation + bypass: client-side only; Content-Type/MIME spoof; extension blacklist bypass (case, .phtml/.php5/.pht/.phar/.shtml, trailing dot/space, NTFS ::$DATA, double-ext, reverse-ext, null byte, multibyte unicode, nth-ext, non-recursive-strip); whitelist bypass (loose regex, content-type, magic bytes); magic-byte/polyglot (prepend signature, format-parser validation); serve-side config (.htaccess AddType/AddHandler, web.config, Apache multi-ext); PUT method; race condition; server-side processing (ImageMagick/Ghostscript/LibreOffice cross-ref os-cmd-inj+xxe). Prevention: allowlist ext + parser-validate content + off-webroot no-exec + random filename + ignore client content-type. Spine = PortSwigger (7 labs) + Intigriti + YesWeHack + PATT + Hackviser + OWASP + Acunetix + decryptiondigest; real = Starbucks webshell, Clear Gate WordPress RCE.
 - [x] 3. Scrape (2026-11-29, inline as Opus per model rule, no Sonnet 5.5 subagents): 11 source files in `sources/file-upload/` covering 15-20+ distinct. 01 PortSwigger (all 7 labs: web-shell, content-type bypass, path-traversal, blacklist+.htaccess, obfuscated-ext, polyglot, race-condition), 02 Intigriti, 03 YesWeHack (SVG XSS/SSRF/XXE), 04 PATT, 05 Hackviser (payloads/polyglots/obfuscated-PHP), 06 OWASP, 07 Acunetix (.htaccess/Apache double-ext), 08 decryptiondigest (polyglot-vs-parser), 09 Vaadata. Real: 11 Starbucks #506646 (trailing-space .asp webshell, Critical 10.0), 13 Clear Gate (image.png.php + WAF exec-function bypass). Scrape resolution in `_candidates.md`. em-dash clean.
-- [ ] 4. Extract
-- [ ] 5. Synthesize
-- [ ] 6. Test (PS file-upload labs: all 7 use a multipart upload driveable via same-origin fetch - web-shell RCE, content-type bypass, path-traversal, blacklist+.htaccess, obfuscated-ext, polyglot should be driveable; race-condition EXPERT needs parallel timing -> likely blocked; these need login wiener:peter + the shell is fetched back by URL, so should work unlike cookie-tamper labs)
-- [ ] 7. Iterate
-- [ ] sources.md
-- [ ] Committed (WIP after scrape; completion after eval)
+- [x] 4. Extract (2026-11-29): 10 note files (01-09, 11, 13; 06+09 combined) + `_tags.md` in `extracted/file-upload/`.
+- [x] 5. Synthesize (2026-11-29, inline as Opus): `skills/file-upload/SKILL.md` + 5 references (recognizing-and-impact, extension-and-content-bypass, serve-side-and-advanced, non-rce-svg-xxe-ssrf, prevention-tooling-and-reporting) + `sources.md`. em-dash clean.
+- [x] 6. Test: **7/7 PortSwigger file-upload labs GREEN** (2026-11-29) - web-shell RCE, Content-Type bypass, path-traversal (`..%2fshell.php`), blacklist+.htaccess, obfuscated-ext (`%00`), polyglot (canvas JPEG + FFFE COM segment, EXPERT), race-condition (parallel fetch flood, EXPERT). Driven via same-origin fetch; best result in project. See `evals/file-upload/README.md`.
+- [x] 7. Iterate: eval surfaced the raw-source false-positive + URL-encoded-traversal + canvas-polyglot + JS-race techniques; folded into references.
+- [x] sources.md
+- [x] **COMPLETE** (2026-11-29). WIP scrape commit done; completion commit next.
 
 ### Backlog (autonomous queue; see AUTONOMOUS RUN PLAN at top)
 - [ ] Path Traversal, CSRF, CORS, Web Cache Poisoning, Prototype Pollution
