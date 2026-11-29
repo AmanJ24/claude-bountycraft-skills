@@ -179,8 +179,16 @@ User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until 
 - [x] sources.md
 - [x] **COMPLETE** (2026-11-29). WIP scrape commit done; completion commit next.
 
+### Path Traversal / LFI (in progress, started 2026-11-29; autonomous run item 6/10)
+- [x] 1. Find + 2. Filter: ~15 candidates in `sources/path-traversal/_candidates.md`. Scope = directory traversal (arbitrary file read) + LFI (path reaches include()/require() -> code exec) + LFI->RCE escalations (log poisoning, PHP wrappers filter/data/expect/phar, PHP session files, /proc, **PHP filter-chain RCE** no-writable-file-needed, zip-slip). Spine = PortSwigger directory-traversal (6 labs: `../`, absolute, nested `....//`, URL-encode + double-encode, start-with-folder, null-byte+ext-append) + HackTricks LFI/filter-chain. Real: GitLab #827052 $19k (vakzz UploadsRewriter), Grafana CVE-2021-43798 (MTN #1427086), curl file:// #3445174, Lichess #3181066. Cross-ref file-upload (mirror bug), ssrf (file://), xxe, os-cmd-inj.
+- [ ] 3. Scrape (~15-20 sources) — NEXT STEP
+- [ ] 4. Extract
+- [ ] 5. Synthesize (SKILL.md + 5 refs + sources.md)
+- [ ] 6. Test (PS directory-traversal labs: all read a file via a param = driveable via same-origin fetch, like file-upload; expect green. LFI->RCE log-poisoning/filter-chain not in PS labs, documented from writeups)
+- [ ] 7. Iterate / sources.md / completion commit
+
 ### Backlog (autonomous queue; see AUTONOMOUS RUN PLAN at top)
-- [ ] Path Traversal, CSRF, CORS, Web Cache Poisoning, Prototype Pollution
+- [ ] CSRF, CORS, Web Cache Poisoning, Prototype Pollution
 - Note (2026-11-17): user added Burp MCP -> single-packet attack (race), Collaborator/OOB (blind SSRF), Intruder (blind SQLi) now possible for evals. Offer to retro-validate race limit-overrun green banner.
 
 ## Future (not in pilot, do not build without explicit ask)
