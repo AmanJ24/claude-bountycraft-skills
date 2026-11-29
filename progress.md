@@ -156,8 +156,18 @@ User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until 
 
 ### OS Command Injection = DONE (2026-11-29; eval 3/5 green incl. both blind techniques; 2 OOB labs Collaborator-limited). Autonomous run advances to Insecure Deserialization (queue item 4).
 
+### Insecure Deserialization (in progress, started 2026-11-29; autonomous run item 4/10)
+- [x] 1. Find + 2. Filter: 15 candidates in `sources/insecure-deserialization/_candidates.md`. Scope = insecure deserialization end to end: identify serialized formats (magic bytes Java AC ED / PHP O: / Python pickle 80 04 / .NET ViewState FF01 + BinaryFormatter / Ruby Marshal 04 08 / Node); manipulate objects (attr tamper, PHP type-juggling loose ==); magic-method hooks per language; pre-built gadget chains (ysoserial Java, phpggc PHP, ysoserial.net .NET, Ruby universal); custom POP chain hunting; PHAR (phar:// no explicit unserialize); .NET ViewState (__VIEWSTATE/machineKey); Python pickle __reduce__; Ruby Marshal/YAML; Node node-serialize; detection (URLDNS, JRMPClient, GadgetProbe, Collaborator); tools; prevention (don't deserialize untrusted, allowlist/JEP290, HMAC caveats). Spine = PortSwigger (10 labs) + PATT + chs.us (encyclopedic) + Google/Mandiant hunting + RedTeam Yii2 worked chain + Instagram real-world.
+- [x] 3. Scrape (2026-11-29, inline as Opus per model rule, no Sonnet 5.5 subagents): 6 source files in `sources/insecure-deserialization/` covering 15-20+ distinct (chs.us 03 is encyclopedic: Java/PHP/Python/.NET/Ruby/Node + magic bytes + ysoserial selector + hooks-by-language + gadget-hunting method + tools + Ruby timeline + prevention + CVE corpus). 01 PortSwigger exploiting (maps to all 10 PS labs), 02 PATT (format IDs + POP), 04 Google/Mandiant (detection/hunting + APT41 CVEs), 06 RedTeam Pentesting (worked Yii2 PHP POP chain CVE-2020-15148), 13 Instagram Million Dollar Bug (Ruby/Rails Marshal cookie RCE via leaked secret_token). Scrape resolution + CVE corpus in `_candidates.md`. em-dash clean.
+- [ ] 4. Extract
+- [ ] 5. Synthesize
+- [ ] 6. Test (PS deserialization labs: Apprentice modify-objects + Practitioner modify-data-types / use-app-functionality / arbitrary-object-injection-PHP are string-based and fetch-driveable; pre-built chains Java-Apache-Commons/PHP-pre-built need ysoserial/phpggc tooling; Ruby documented chain is a crafted blob; custom Java/PHP + PHAR are EXPERT needing local tooling -> document which are driveable vs tooling-blocked honestly)
+- [ ] 7. Iterate
+- [ ] sources.md
+- [ ] Committed (WIP after scrape; completion after eval)
+
 ### Backlog (autonomous queue; see AUTONOMOUS RUN PLAN at top)
-- [ ] Insecure Deserialization, File Upload, Path Traversal, CSRF, CORS, Web Cache Poisoning, Prototype Pollution
+- [ ] File Upload, Path Traversal, CSRF, CORS, Web Cache Poisoning, Prototype Pollution
 - Note (2026-11-17): user added Burp MCP -> single-packet attack (race), Collaborator/OOB (blind SSRF), Intruder (blind SQLi) now possible for evals. Offer to retro-validate race limit-overrun green banner.
 
 ## Future (not in pilot, do not build without explicit ask)
