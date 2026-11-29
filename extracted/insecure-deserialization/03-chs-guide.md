@@ -1,0 +1,12 @@
+# Extracted: chs.us comprehensive deserialization guide
+Source: 03-chs-deserialization-guide.md | https://chs.us/guides/deserialization/
+
+- Vuln type / sub-variant: encyclopedic per-language - Java, PHP, Python pickle, .NET (BinaryFormatter/ViewState), Ruby Marshal/YAML, Node node-serialize; RCE / object-injection / DoS.
+- Target type: all serialization sinks (grep list per language).
+- Recon signal: magic bytes + sink functions (Java readObject/XMLDecoder/XStream/SnakeYAML/Jackson-enableDefaultTyping/Kryo; PHP unserialize/phar/yaml_parse; Python pickle.loads/torch.load/numpy allow_pickle/yaml.load; .NET BinaryFormatter/LosFormatter/ObjectStateFormatter/Json.NET-TypeNameHandling; Ruby Marshal.load/YAML.load/Oj.load; Node node-serialize/funcster).
+- Root cause: native formats are INSTRUCTIONS (which classes/methods to run), not data.
+- Exploitation steps: Java readObject deserializes ANY Serializable class, cast happens AFTER side effects (ysoserial chain selector per JDK/lib); PHP POP via __destruct/__wakeup/__toString/__call (Sonar LoggingClass webshell minimal case); Python `__reduce__` returns `(os.system,("id",))` -> call on load (REDUCE opcode); .NET XAML ObjectDataProvider universal gadget; ViewState with leaked/brute machineKey -> ysoserial.net TextFormattingRunProperties RCE; Ruby Marshal.load universal gadgets (Bowling 2021/2022); Node node-serialize `_$$ND_FUNC$$_...()` IIFE eval.
+- Bypasses: polymorphic typing (Jackson/Json.NET), SnakeYAML `!!javax`, picklescan blocklist bypasses.
+- Impact: RCE (most), object injection, DoS (billion-laughs).
+- Bounty: n/a (reference + huge CVE corpus: SharePoint ToolShell CVE-2025-53770, vLLM CVE-2025-32444, SnakeYAML CVE-2022-1471, Drupal CVE-2019-6340, node-serialize CVE-2017-5941).
+- Lesson: magic-method hooks per language table (Java readObject/readResolve/readExternal/validateObject; PHP __wakeup/__unserialize/__destruct/__toString/__call; Python __reduce__/__setstate__; .NET [OnDeserialized]/ISerializable/IDeserializationCallback; Ruby marshal_load/init_with). Gadget-hunting = seed(deserializable classes) -> entry(deser-time method does more than field assignment) -> backward graph from sinks -> constraint-solve types -> serializability filter. Prevention hierarchy: (1) don't deserialize untrusted (use JSON/Protobuf into FIXED types); (2) HMAC-sign + verify before deser (key leak = trivial, cf ViewState/Rails); (3) type allowlist (Java JEP290 ObjectInputFilter, Python find_class override, PHP allowed_classes - but __wakeup/__destruct still fire); (4) isolate.
