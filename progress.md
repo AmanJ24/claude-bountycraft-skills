@@ -203,8 +203,16 @@ User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until 
 - [x] 6. Test (2026-11-29): **1/1 GREEN on the hardest driveable CORS lab** (per user hard-labs focus). Trusted-null-origin lab solved agent-driven via exploit-server DELIVER_TO_VICTIM: hidden sandboxed iframe (`sandbox="allow-scripts allow-top-navigation"` + srcdoc) forges `Origin: null`, credentialed XHR reads the admin's /accountDetails cross-origin, exfils to the exploit-server access log; recovered the admin apikey and submitted -> `{"correct":true}`. Skipped basic-reflection (easy). Trusted-insecure-protocols is MITM-gated (not driveable in-agent), documented. See `evals/cors/README.md`. No skill gap.
 - [x] 7. Iterate: none needed; methodology drove the lab first try. sources.md complete. Completion commit = this run.
 
+### Web Cache Poisoning (in progress, started 2026-11-29; autonomous run item 9/10)
+- [x] 1. Find + 2. Filter: ~8 candidates in `sources/web-cache-poisoning/_candidates.md`. Scope = poison a shared cache so it stores an attacker-influenced harmful response served to other users. Spine = Kettle "Practical Web Cache Poisoning" (2018) + "Web Cache Entanglement" (2020) + PortSwigger Academy (~15 labs). Sub-variants: unkeyed header (X-Forwarded-Host/X-Host/X-Forwarded-Scheme/X-Original-URL) reflected -> cached XSS/redirect/import-hijack; chained unkeyed inputs; cache-key flaws (unkeyed query/param, param cloaking, fat GET, normalized keys, cache-key injection, internal cache); CPDoS. Cross-ref xss/host-header/ssrf; web cache DECEPTION is a distinct twin (noted, not focus).
+- [x] 3. Scrape (2026-11-29, inline as Opus): 5 source files covering 15-20+ distinct. 01 Kettle Practical, 02 Academy topic, 03 Academy implementation-flaws (full Entanglement catalogue incl. both EXPERT labs), 04 Intigriti (XFH + underscore cache-key bypass + regex), 05 H1 #409370 CPDoS ($2,500). Scrape resolution in `_candidates.md`. em-dash clean.
+- [ ] 4. Extract (5 notes + `_tags.md`) - NEXT STEP.
+- [ ] 5. Synthesize (SKILL.md + 5 refs + sources.md). Planned refs: recognizing-and-methodology, unkeyed-input-poisoning, cache-key-flaws, exploitation-gadgets-and-impact, prevention-and-reporting. Spine = "find an UNKEYED input (header/cookie, or a keyed component the cache transforms) that changes the response, elicit a harmful response (XSS/redirect/import/DoS), get it cached (cache-buster while testing), served to all; chain a gadget".
+- [ ] 6. Test (PS WCP labs: hard ones = normalized-key, param-cloaking, cache-key-injection [EXPERT], internal-cache [EXPERT], fat-GET. Driveable? WCP solve = the lab's victim bot visits the poisoned page; delivery is self-poison via repeated requests, no exploit-server needed for many. Per user: focus hardest labs. Some need Burp/Param-Miner = may be tooling-limited; assess + document.)
+- [ ] 7. Iterate / sources.md / completion commit
+
 ### Backlog (autonomous queue; see AUTONOMOUS RUN PLAN at top)
-- [ ] Web Cache Poisoning, Prototype Pollution
+- [ ] Prototype Pollution (item 10/10, LAST)
 - Note (2026-11-17): user added Burp MCP -> single-packet attack (race), Collaborator/OOB (blind SSRF), Intruder (blind SQLi) now possible for evals. Offer to retro-validate race limit-overrun green banner.
 
 ## Future (not in pilot, do not build without explicit ask)
