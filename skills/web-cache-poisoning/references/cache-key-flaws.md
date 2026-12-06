@@ -61,6 +61,17 @@ input from a PREVIOUS request mixed into the current response, or your input app
 never injected. NO cache-buster is possible -> test ONLY with a domain you control; think before each
 request.
 
+**Diagnosing which layer caches which fragment:** a page may reflect the SAME unkeyed input (e.g.
+`X-Forwarded-Host`) into several URLs at once (canonical link, `analytics.js` import, `geolocate.js`
+import). If the external cache keys that header, those reflections each return YOUR value on a MISS and
+look uncached (every request shows its own marker). But a different sink may be served by an INTERNAL
+fragment cache that is unkeyed on that header AND unkeyed on the query string: it flips to your value
+and then PERSISTS for clean (no-header, cache-buster-free) requests. So when one reflection "won't
+cache", probe the OTHER reflected sinks separately and resend WITHOUT the header + WITHOUT the
+cache-buster - the one that stays poisoned is the internally-cached fragment you poison for everyone.
+(PortSwigger "Internal cache poisoning", EXPERT: poison `//HOST/js/geolocate.js` via `X-Forwarded-Host`
+while the externally-keyed `analytics.js`/canonical reflections reset each request.)
+
 ## Underscore header cache-key bypass
 If the cache keys the dashed `X-Forwarded-Host`, send the underscore form `X_Forwarded_Host` - the
 backend collapses both to `HTTP_X_FORWARDED_HOST` (same value honored) while the cache sees a
