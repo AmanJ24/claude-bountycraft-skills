@@ -53,9 +53,8 @@ Start Burp Suite with the MCP extension before any Burp-gated eval or retro-vali
   CSRF vuln/PoC proven). See "### GraphQL (Queue 2)" status block below.
 - [x] 4. **OAuth 2.0 / OIDC** - DONE 2026-12-24 (Queue 2 build order skill 3/5; eval 1/5 GREEN + EXPERT-grade
   token-theft chain proven end-to-end; rest victim-bot-gated). See "### OAuth (Queue 2)" status block below.
-- [ ] 5. **Web LLM attacks** - direct + indirect prompt injection, insecure output handling (XSS/SQLi via
-  LLM output), excessive agency / tool abuse, training-data + API-key leakage. PortSwigger "Web LLM attacks"
-  labs; current + growing bounty surface. Cross-ref xss/ssrf for the downstream sink.
+- [x] 5. **Web LLM attacks** - DONE 2026-12-24 (Queue 2 build order skill 4/5; eval 2/4 GREEN, 2 CAPTCHA-gated).
+  See "### Web LLM (Queue 2)" status block below.
 
 ## QUEUE 2 BUILD STATUS (started 2026-12-24, order: JWT -> GraphQL -> OAuth -> Web LLM -> Request Smuggling)
 
@@ -88,6 +87,15 @@ Firecrawl MCP (no paywall bypass). Opus inline only, no subagents. Auto-push eac
 - [x] Synthesize: `skills/oauth/SKILL.md` + 5 refs (recognizing-and-recon, redirect-uri-and-token-theft, state-csrf-and-account-linking, token-validation-scope-and-oidc, methodology-and-reporting) + sources.md. Spine = "the client trusts a code/token/identity that crosses the browser; steal it (redirect_uri/open-redirect), forge/replay the flow (no state), or exploit unverified trust (token audience/email/scope) -> ATO". Covers redirect_uri bypass ladder, implicit leakage, forced linking, token substitution (Salt), exposed-token pivot (Truffle), scope upgrade, PKCE downgrade, token binding, mix-up, and OIDC server-side SSRF (dynamic registration/request_uri/webfinger, Hidden OAuth). em-dash clean.
 - [x] Eval (browser + curl, rode the user's live PortSwigger session): **1/5 GREEN + EXPERT-grade chain PROVEN end-to-end**. Implicit-flow auth bypass GREEN (logged in as carlos: client `/authenticate` trusts posted email; captured a real wiener token via a same-origin iframe reading the callback fragment, POSTed with email=carlos). Stealing-tokens-via-open-redirect: full chain PROVEN end-to-end (redirect_uri `/oauth-callback/../post/next?path=EXPLOIT` + on-site open redirect + implicit fragment -> access_token exfiltrated to the exploit-server access log); green banner blocked only by the dead victim bot. redirect_uri-hijack / forced-linking / proxy-page: victim-bot-gated, not driven. **VICTIM BOT NOT DISPATCHING this session** (0 victim 10.0.0.x hits across GraphQL CSRF + this OAuth lab over many deliveries) - same wall as XXE/OS-cmd-inj OOB; prior CSRF/CORS labs solved via deliver on 2026-11-29, so it is an environment issue, NOT a skill defect. Details in `evals/oauth/README.md`.
 - [x] Iterate: no skill gap surfaced; every technique mapped onto a lab. Harness note: OAuth login labs use an oauth-server interaction (sign-in + consent) + implicit fragment; the trust-the-POST bypass is fully driveable, the exploit-server labs need the victim bot.
+- [x] Committed WIP scrape + WIP synth; completion commit = this run; auto-pushed.
+
+### Web LLM attacks (Queue 2) = DONE 2026-12-24 (eval 2/4 GREEN; 2 cross-user labs CAPTCHA-gated by safety rule)
+- [x] Find+Filter: 7 sources in `sources/web-llm/_candidates.md` (PS topic, OWASP LLM01 + Promptfoo OWASP Top 10, HackTricks AI-prompts, + REAL Bugcrowd [AWS-metadata/PDF cases], Usama all-labs walkthrough, Rehberger/Embrace-The-Red foundational). No paywalls.
+- [x] Scrape: 7 source files. em-dash clean (authored).
+- [x] Extract: 7 notes + `_tags.md`.
+- [x] Synthesize: `skills/web-llm/SKILL.md` + 5 refs (recognizing-and-methodology, prompt-injection-direct-and-jailbreak, indirect-injection-and-cross-user, excessive-agency-and-output-handling, methodology-tooling-and-reporting) + sources.md. Spine = "the LLM is an SSRF-like server-side component with agency; inject instructions (direct/indirect) to make it reach data, a dangerous API (chaining to SQLi/OS-cmd/path-traversal/SSRF-cloud-metadata), another user, or an output sink (XSS/markdown-exfil)". Maps OWASP LLM Top 10. em-dash clean.
+- [x] Eval (live-chat WebSocket `wss://LAB/chat` driven from page JS + curl): **2/4 GREEN**. Excessive agency (enumerated APIs, abused `debug_sql` -> `DELETE FROM users WHERE username='carlos'`). Vuln-in-LLM-APIs (OS command injection via newsletter-subscribe email; `$()` rejected as invalid email but `` `rm /home/carlos/morale.txt`@... `` backtick form accepted and executed). Indirect-prompt-injection + insecure-output-handling (EXPERT): BOTH require posting a product review that the carlos-bot's chat ingests, and the review form is protected by an IMAGE CAPTCHA (`invalid-captcha=true` without it). Completing/bypassing CAPTCHAs is prohibited by the safety rules, so these 2 were not driven to green - a SAFETY-POLICY limitation, NOT a skill defect (the injection technique + exact `delete_account()` payload are documented; enumeration confirmed the lab LLM has a no-param delete_account that deletes the current user = what makes the carlos-triggered injection work). Details in `evals/web-llm/README.md`.
+- [x] Iterate: no skill gap surfaced; techniques matched refs. Harness note: Web LLM labs use a WS chat (send `READY` then `{"message":...}`, read `{user,content}`); in-band labs fully driveable, cross-user labs CAPTCHA+bot-gated.
 - [x] Committed WIP scrape + WIP synth; completion commit = this run; auto-pushed.
 
 ### Tier 2 (strong follow-ups)
