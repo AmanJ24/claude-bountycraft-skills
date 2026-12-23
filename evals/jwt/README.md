@@ -55,11 +55,12 @@ Every GREEN lab was confirmed by the lab flipping to `is-solved` ("Congratulatio
 via the sig2n / rsa_sign2n technique: `n` divides `gcd(s1^e - m1, s2^e - m2)` where `m_i` is the
 EMSA-PKCS1-v1_5-padded SHA-256 of each signing input and `e=65537`. Implemented in pure Python (no
 `gmpy2`/`sympy`/Docker available in the harness). The `s^65537` full-integer exponentiation on a 2048-bit
-base is the bottleneck (~71s per token in pure Python). See the run log for outcome; if the derivation
-completes it is solved identically to the exposed-key lab (sign HS256 with the recovered public key as the
-HMAC secret). This is a tooling/compute limitation of the harness (the real workflow uses
-`portswigger/sig2n` in Docker), NOT a skill defect: the confusion technique itself is proven GREEN by the
-exposed-key EXPERT lab.
+base (~71s per token) plus the GCD of two ~134-Mbit integers exceeded a 560s budget on BOTH runs (killed
+by timeout), so the derivation did NOT complete here. This is a tooling/compute limitation of the harness
+(the real workflow uses `portswigger/sig2n` in Docker, or gmpy2/GMP which does `s^65537` in milliseconds),
+NOT a skill defect: once `n` is recovered the lab is solved identically to the exposed-key EXPERT lab
+(sign HS256 with the recovered public key as the HMAC secret), and that confusion step is proven GREEN by
+lab 7. Net JWT eval result: **7/8 GREEN**; the 8th is compute-limited, not a methodology gap.
 
 ## Skill gaps surfaced
 None. Every technique in the skill (`references/signature-bypass-and-weak-secrets.md`,
