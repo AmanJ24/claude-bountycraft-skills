@@ -1,0 +1,21 @@
+# Extraction: HackTricks - OAuth to Account Takeover (full catalogue)
+
+- Vuln type / sub-variant: The widest OAuth-to-ATO catalogue, including many advanced/modern vectors: open redirect_uri + allowlisted-subpath token leakage, XSS in redirect implementation, OAuth callback error pages (reflected error_description, trusted-origin phishing, encoded state leakage), state-parameter CSRF, PKCE downgrade / partial enforcement, multi-provider mix-up / cross-provider transaction confusion, pre-account-takeover, client-secret disclosure + bruteforce, Referer/Header/Location artifacts leaking code+state, access token in browser history, username-only SSO bridge, frontend-only SSO gate spoofing (MSAL/localStorage identity injection / pre-auth session bootstrap), everlasting authorization code, authorization/refresh token not bound to client, refresh-token rotation/reuse detection, sender-constrained tokens (DPoP/mTLS) not enforced, XSS/iframe/postMessage to leak code+state, AWS Cognito issues, abusing other apps' tokens (token audience confusion), two-links+cookie, prompt=none interaction bypass, response_mode manipulation, clickjacking the consent dialog.
+- Target type: OAuth/OIDC clients and providers of all kinds, incl. Cognito, MSAL/Azure, multi-IdP apps, SPAs.
+- Recon signal: map the flow (client_id, redirect_uri, response_type, response_mode, scope, state, nonce, PKCE); check consent dialog framability; check token/code lifetime and binding.
+- Root cause: the same loose-spec/optional-security issues as the PS topic, extended to token binding, provider mix-up, consent UX, and frontend-only trust.
+- Exploitation steps (distinct additions beyond the PS topic):
+  - Allowlisted-subpath token leakage: redirect to an attacker-controlled subpath on an allowlisted domain to capture the code/token.
+  - Callback error pages: error_description reflected -> XSS/phishing; encoded state leaked.
+  - Mix-up: with multiple IdPs, start a flow with IdP A but complete it against IdP B so the client confuses which provider issued the code (cross-provider confusion).
+  - Pre-ATO: register the victim's email at the client before they sign up; when they OAuth in, accounts merge to the attacker.
+  - everlasting code / token-not-bound-to-client: reuse a code/refresh token that was never invalidated or not tied to the client_id.
+  - prompt=none interaction bypass / clickjacking consent: silently obtain consent.
+  - frontend-only SSO gates: inject identity into localStorage / spoof the MSAL login so a client that trusts client-side auth state logs you in.
+  - abusing other apps' tokens: present an access token minted for app A to app B that does not check the token's audience -> login as the token owner (token substitution).
+- Bypasses used: redirect_uri parsing tricks, response_mode switch, PKCE downgrade, provider mix-up, Referer/history leakage, consent clickjacking/prompt=none.
+- Impact: full account takeover across the board; many chains are 0-click.
+- Bounty: n/a (reference, many real CVEs/cases linked).
+- One-line lesson: ATO comes from (1) stealing code/token (redirect_uri/open-redirect/XSS/postMessage/Referer/history), (2) CSRF/forced-linking (no state), (3) token/identity confusion (audience not checked, mix-up, pre-ATO, email-match), or (4) trusting frontend/consent state; also check token binding (client, DPoP/mTLS) and code/refresh lifetimes.
+- Prevention: exact redirect_uri match, mandatory state+PKCE, validate token audience/issuer/client, bind + expire codes/refresh tokens, no frontend-only trust, frameproof consent.
+- Source: HackTricks, OAuth to Account Takeover. https://hacktricks.wiki/en/pentesting-web/oauth-to-account-takeover.html
