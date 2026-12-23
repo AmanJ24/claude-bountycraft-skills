@@ -1,5 +1,41 @@
 # Progress
 
+## MORNING SUMMARY - Queue 2 Tier 1 run (2026-12-24, overnight, you were away)
+
+Built all 5 Queue 2 Tier 1 skills in the order you gave (JWT -> GraphQL -> OAuth -> Web LLM -> HTTP
+Request Smuggling), each fully before the next. Every skill: ~7-10 real sources scraped (Firecrawl, no
+paywall bypass, paraphrased), extracted notes + `_tags.md`, SKILL.md + 5 references + sources.md,
+em-dash clean, committed and pushed to origin main after each step.
+
+DONE (all 5):
+- **JWT** - COMPLETE. Eval **7/8 PortSwigger labs GREEN** incl. the EXPERT algorithm-confusion. Big find:
+  JWT labs are fully driveable via curl+Python crypto despite the HttpOnly-session-cookie wall. 8th lab
+  (algorithm-confusion no-exposed-key) is sig2n compute-limited (pure-Python `s^65537` too slow, no
+  gmpy2/Docker), not a skill defect.
+- **GraphQL** - COMPLETE. Eval **4/5 GREEN** (private-posts, field-exposure, hidden-endpoint, brute-force)
+  + CSRF vuln & PoC proven. Fully curl-driveable.
+- **OAuth 2.0 / OIDC** - COMPLETE. Eval **1/5 GREEN** (implicit-flow auth bypass, logged in as carlos)
+  + the open-redirect token-theft chain PROVEN end-to-end (token exfiltrated to the exploit server).
+- **Web LLM attacks** - COMPLETE. Eval **2/4 GREEN** (excessive agency via debug_sql; OS command
+  injection via the LLM newsletter API, backticks).
+- **HTTP Request Smuggling** - RESEARCH-COMPLETE. Eval PENDING-BURP.
+
+PENDING / NEEDS BURP OR A LOGIN (for you to finish on return):
+- **Needs Burp**: HTTP Request Smuggling eval (all labs need raw malformed HTTP/1 over a single reused
+  connection; `burp` MCP was DOWN/ECONNREFUSED and Burp not running). Also the standing Burp-gated
+  retro-evals (Insecure Deser, blind SQLi, Race single-packet, SSRF/XXE/OS-cmd OOB).
+- **Victim-bot was NOT dispatching this session** (0 victim hits across many exploit-server deliveries):
+  blocked the 4 OAuth exploit-server labs (redirect_uri hijack, forced linking, proxy page, open-redirect
+  green banner) and the GraphQL CSRF green banner. The vulns/PoCs are proven; only the simulated-victim
+  delivery failed. Prior CSRF/CORS labs solved via deliver on 2026-11-29, so this is an environment issue.
+  Re-run these when the victim bot is back.
+- **CAPTCHA (safety rule)**: the 2 Web LLM cross-user labs (indirect prompt injection, insecure output
+  handling EXPERT) require posting a product review gated by an image CAPTCHA; I must not solve CAPTCHAs,
+  so these were not driven (payloads documented).
+- **No login was needed**: your PortSwigger Chrome session was live all run; I never entered a password.
+
+Nothing is blocked on me. GitHub: AmanJ24/claude-bountycraft-skills, all pushed. 23 skills total now.
+
 ## AUTONOMOUS RUN PLAN (active, started 2026-11-28 ~22:10 IST)
 User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until the queue below is done. On every resume (fresh context after a limit reset): read this section + the per-class progress + `memory/ssrf-pilot-status.md`, find the first unfinished step, and continue. **Do NOT ask the user anything** (make sensible defaults, record them). **Do NOT stop at the 5h/90% limit mark** (that rule is overridden for this run) - work until the turn is actually cut, then resume on reset.
 
