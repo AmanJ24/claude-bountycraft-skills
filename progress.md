@@ -51,9 +51,8 @@ Start Burp Suite with the MCP extension before any Burp-gated eval or retro-vali
   See "### JWT attacks (Queue 2)" status block below.
 - [x] 3. **GraphQL API vulnerabilities** - DONE 2026-12-24 (Queue 2 build order skill 2/5; eval 4/5 GREEN +
   CSRF vuln/PoC proven). See "### GraphQL (Queue 2)" status block below.
-- [ ] 4. **OAuth 2.0 / OIDC** - `redirect_uri` validation flaws -> code/token theft -> ATO, missing/weak
-  `state` (CSRF), flawed scope, implicit-flow token leak, SSRF via OIDC request_uri/JKU, account linking.
-  PortSwigger labs; some victim-bot/exploit-server driven (driveable), some may need Collaborator.
+- [x] 4. **OAuth 2.0 / OIDC** - DONE 2026-12-24 (Queue 2 build order skill 3/5; eval 1/5 GREEN + EXPERT-grade
+  token-theft chain proven end-to-end; rest victim-bot-gated). See "### OAuth (Queue 2)" status block below.
 - [ ] 5. **Web LLM attacks** - direct + indirect prompt injection, insecure output handling (XSS/SQLi via
   LLM output), excessive agency / tool abuse, training-data + API-key leakage. PortSwigger "Web LLM attacks"
   labs; current + growing bounty surface. Cross-ref xss/ssrf for the downstream sink.
@@ -80,6 +79,15 @@ Firecrawl MCP (no paywall bypass). Opus inline only, no subagents. Auto-push eac
 - [x] Synthesize: `skills/graphql/SKILL.md` + 5 refs (recognizing-and-discovery, schema-discovery-and-introspection, access-control-idor-and-mass-assignment, batching-dos-csrf-and-injection, methodology-tooling-and-reporting) + sources.md. Spine = "one endpoint, ask for exactly the fields/objects you name; abuse per-field authorization or the request shape (batching/DoS/CSRF)". em-dash clean.
 - [x] Eval (curl + Python, rode the user's live PortSwigger session): **4/5 GREEN** - private-posts (introspect postPassword -> getBlogPost(id:3)), accidental-field-exposure (getUser(id:1) admin creds -> GraphQL-login as admin -> delete carlos), hidden-endpoint (/api GET-only + `__schema`-newline introspection bypass + deleteOrganizationUser), brute-force-bypass (one request, ~95 login aliases -> carlos:ranger). CSRF lab: vuln CONFIRMED (urlencoded changeEmail accepted, no token) + correct auto-submit PoC hosted, but DELIVER_TO_VICTIM registered ZERO victim (10.0.0.x) visits in the exploit-server log across 4 deliveries -> victim-bot not dispatched this session (same class as XXE/OS-cmd-inj OOB victim-delivery; prior CSRF/CORS labs DID solve via deliver on 2026-11-29). NOT a skill defect. Details in `evals/graphql/README.md`.
 - [x] Iterate: no skill gap surfaced; every technique mapped 1:1 onto a lab. DRIVEABILITY note: GraphQL fully curl-driveable (POST JSON/urlencoded to one endpoint); GraphQL login sets a Path=/graphql session cookie so resend it to all paths for /my-account and /admin.
+- [x] Committed WIP scrape + WIP synth; completion commit = this run; auto-pushed.
+
+### OAuth 2.0 / OIDC (Queue 2) = DONE 2026-12-24 (eval 1/5 GREEN + token-theft chain proven; 4 labs victim-bot-gated this session)
+- [x] Find+Filter: 8 sources in `sources/oauth/_candidates.md` (PS topic + Hidden-OAuth-attack-vectors research, HackTricks oauth-to-ATO, PayloadPlayground, DecryptionDigest, + REAL Salt Oh-Auth mass ATO, TruffleSecurity mishandled-tokens, Youssef open-redirect token-theft). No hard paywalls this run.
+- [x] Scrape: 8 source files. em-dash clean (authored).
+- [x] Extract: 8 notes + `_tags.md`.
+- [x] Synthesize: `skills/oauth/SKILL.md` + 5 refs (recognizing-and-recon, redirect-uri-and-token-theft, state-csrf-and-account-linking, token-validation-scope-and-oidc, methodology-and-reporting) + sources.md. Spine = "the client trusts a code/token/identity that crosses the browser; steal it (redirect_uri/open-redirect), forge/replay the flow (no state), or exploit unverified trust (token audience/email/scope) -> ATO". Covers redirect_uri bypass ladder, implicit leakage, forced linking, token substitution (Salt), exposed-token pivot (Truffle), scope upgrade, PKCE downgrade, token binding, mix-up, and OIDC server-side SSRF (dynamic registration/request_uri/webfinger, Hidden OAuth). em-dash clean.
+- [x] Eval (browser + curl, rode the user's live PortSwigger session): **1/5 GREEN + EXPERT-grade chain PROVEN end-to-end**. Implicit-flow auth bypass GREEN (logged in as carlos: client `/authenticate` trusts posted email; captured a real wiener token via a same-origin iframe reading the callback fragment, POSTed with email=carlos). Stealing-tokens-via-open-redirect: full chain PROVEN end-to-end (redirect_uri `/oauth-callback/../post/next?path=EXPLOIT` + on-site open redirect + implicit fragment -> access_token exfiltrated to the exploit-server access log); green banner blocked only by the dead victim bot. redirect_uri-hijack / forced-linking / proxy-page: victim-bot-gated, not driven. **VICTIM BOT NOT DISPATCHING this session** (0 victim 10.0.0.x hits across GraphQL CSRF + this OAuth lab over many deliveries) - same wall as XXE/OS-cmd-inj OOB; prior CSRF/CORS labs solved via deliver on 2026-11-29, so it is an environment issue, NOT a skill defect. Details in `evals/oauth/README.md`.
+- [x] Iterate: no skill gap surfaced; every technique mapped onto a lab. Harness note: OAuth login labs use an oauth-server interaction (sign-in + consent) + implicit fragment; the trust-the-POST bypass is fully driveable, the exploit-server labs need the victim bot.
 - [x] Committed WIP scrape + WIP synth; completion commit = this run; auto-pushed.
 
 ### Tier 2 (strong follow-ups)
