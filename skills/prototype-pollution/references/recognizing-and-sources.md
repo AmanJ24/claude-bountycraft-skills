@@ -53,6 +53,17 @@ gadget (own shadows inherited). An object with a null prototype inherits nothing
 - `--disable-proto=delete`/`=throw` in Node removes `__proto__` but the `constructor.prototype` vector
   still works.
 
+## Crafting the payload (a gotcha when sending it programmatically)
+When you build a JSON body in code, remember that in JavaScript (and some other languages) `__proto__`
+inside an **object literal** is special: `{"__proto__": {...}}` sets the object's prototype, so it is NOT
+an own key, and `JSON.stringify()` of it **silently omits `__proto__`** - you send a body with no
+pollution and nothing happens. Build the JSON as a **literal string** instead:
+`'{"field":"x","__proto__":{"isAdmin":true}}'`. In Burp's raw request editor this is a non-issue (you
+type the literal JSON); it bites only when you generate the body via an object literal + serialize. Over
+the wire the server's `JSON.parse` then produces a real own `__proto__` key that its merge pollutes. The
+same applies to the `constructor.prototype` vector (safe to build via object literal, but keep it literal
+for consistency).
+
 ## Tooling
 - **DOM Invader** (Burp's built-in browser) auto-detects CSPP sources and scans for gadgets, sometimes
   auto-generating a DOM XSS PoC. The fastest path on real sites with minified libraries.

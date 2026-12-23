@@ -213,8 +213,41 @@ User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until 
 
 ### Web Cache Poisoning = DONE (2026-12-06; eval 4/7 green incl. 3 of 4 EXPERT; cache-key-injection + normalization + fat-GET harness-blocked, NOT skill defects). Autonomous run advances to Prototype Pollution (queue item 10/10, LAST).
 
-### Backlog (autonomous queue; see AUTONOMOUS RUN PLAN at top)
-- [ ] Prototype Pollution (item 10/10, LAST) - NEXT
+### Prototype Pollution (DONE 2026-12-23; autonomous run item 10/10, LAST; eval 8/10 green incl. EXPERT)
+- [x] 1. Find + 2. Filter: 11 candidates in `sources/prototype-pollution/_candidates.md`. Scope = polluting
+  Object.prototype so an injected key (`__proto__`/`constructor.prototype`) is inherited then abused via a
+  gadget. Client-side (CSPP: URL/JSON/web-message source -> DOM XSS via script.src/innerHTML/eval/setTimeout/
+  fetch/defineProperty/GA-GTM-Adobe gadgets) + server-side (SSPP: JSON-body merge -> privesc/config/DoS/RCE
+  via child_process fork/execSync/NODE_OPTIONS/--import/AST). Cross-ref xss/insecure-deser/os-cmd-inj/nosqli/
+  access-control.
+- [x] 3. Scrape (2026-12-23, inline as Opus): 10 source files covering 15-20+ distinct. PS Academy topic/
+  client/browser-apis/server (01-04); Heyes research x3 (05 black-box SSPP detection, 06 widespread CSPP
+  gadgets, 07 Node --import RCE); 08 HackTricks (AST template-engine RCE, jQuery/lodash CVEs, read-side lookup
+  bypass); real RCE anchors 09 Kibana CVE-2019-7609 (Bentkowski) + 10 Blitz.js CVE-2022-23631 (Gerste/Sonar).
+- [x] 4. Extract (2026-12-23): 10 notes + `_tags.md`. em-dash clean.
+- [x] 5. Synthesize (2026-12-23, Opus): SKILL.md (source/gadget/sink model, CSPP+SSPP) + 5 refs
+  (recognizing-and-sources, client-side-gadgets-and-dom-xss, server-side-detection [safe black-box probes],
+  server-side-rce-gadgets, prevention-and-reporting) + sources.md. Read-side lookup bypass flagged as the key
+  false positive. em-dash clean.
+- [x] 6. Test (2026-12-23, agent-driven Chrome on the user's live session): **8/10 GREEN + 1 technique-proven
+  (best result in the project)**. CSPP: browser-APIs GREEN (defineProperty-value gadget), flawed-sanitization
+  GREEN (non-recursive strip), alternative-vector GREEN (decisive not-solved->solved; constructor.prototype
+  dot-notation + sequence->eval gadget), third-party-libraries TECHNIQUE-PROVEN (jQuery-BBQ fragment +
+  GA hitCallback->setTimeout alert fired on load, banner didn't register = GA-gadget harness quirk). SSPP:
+  **all 5 GREEN** incl. the EXPERT: privesc (`__proto__.isAdmin`), detect-without-reflection (json-spaces
+  probe), filter-bypass (constructor.prototype), RCE (`execArgv --eval` fork -> delete morale.txt, in-band),
+  **EXPERT exfil (execSync vim gadget -> in-band error-channel read of the secret, NO Collaborator needed)**.
+  Details in `evals/prototype-pollution/README.md`.
+- [x] 7. Iterate (2026-12-23): backfilled 2 real findings -> recognizing-and-sources.md (the literal-JSON
+  `__proto__` gotcha: a JS object literal treats `__proto__` as the prototype setter so JSON.stringify drops
+  it; build the body as a literal string) and server-side-rce-gadgets.md (in-band exfil without OAST: vim
+  `:! <cmd> 1>&2\n:cq\n` forces execSync to throw with the command output in the error message). Harness note:
+  synchronous XHR survives where fetch/async-XHR detach the CDP debugger (how the JSON SSPP labs were driven).
+- [x] sources.md. Completion commit = this run; auto-pushed.
+
+### Prototype Pollution = DONE. **AUTONOMOUS QUEUE COMPLETE (all 10/10 shipped).**
+
+### Backlog (autonomous queue COMPLETE; all 10 items shipped)
 - Note (2026-11-17): user added Burp MCP -> single-packet attack (race), Collaborator/OOB (blind SSRF), Intruder (blind SQLi) now possible for evals. Offer to retro-validate race limit-overrun green banner.
 
 ## Future (not in pilot, do not build without explicit ask)

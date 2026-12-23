@@ -69,6 +69,23 @@ Node template engines compile an AST; PP can inject a pre-parsed AST that the co
 - **Pug**: pollute `__proto__.block` with a `{"type":"Text","line":"<JS with require child_process>"}`
   node (po6ix AST-Injection).
 
+## Exfiltrating output in-band when there is no OAST channel
+The execSync `shell`+`input` gadget normally runs a command whose stdout you cannot see (and the intended
+PortSwigger exfil path is a `curl`/DNS call to Burp Collaborator). But many job/command runners surface a
+**failing** child process's combined output in their error response (for example an Express maintenance
+runner returning `{"error":{"message":"Command failed: <cmd>\n<stderr>"}}`). You can turn that into an
+in-band read channel with the vim gadget: redirect your command to stderr and force a non-zero exit so
+`execSync` throws:
+```
+"__proto__":{ "shell":"vim", "input":":! cat /home/carlos/secret 1>&2\n:cq\n" }
+```
+`:! <cmd> 1>&2` writes the command output to stderr; `:cq` quits vim with an error code, so `execSync`
+throws and the error message includes your output. First `ls` the directory the same way to find the
+filename, then `cat` the file. This reads arbitrary files (the secret) with no Collaborator, no exploit
+server, and no writable webroot - useful whenever egress is blocked but a command error is reflected.
+(If the runner reflects nothing on failure, fall back to Collaborator, or redirect output to a file the
+app serves statically and fetch it.)
+
 ## The reusable chain pattern (from the real CVEs)
 Kibana and Blitz.js show the generic server RCE chain: **SSPP source -> child-process spawn gadget ->
 env/NODE_OPTIONS -> --require|--import -> code execution.** Blitz adds a front half (superjson
