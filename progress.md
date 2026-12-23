@@ -43,10 +43,8 @@ Smuggling (single-packet/Turbo Intruder), OOB/Collaborator labs, blind SQLi/cook
 Start Burp Suite with the MCP extension before any Burp-gated eval or retro-validation.
 
 ### Tier 1 (highest value - do first)
-- [ ] 1. **HTTP Request Smuggling** - CL.TE / TE.CL / TE.TE, CL.0, client-side desync, browser-powered
-  desync, response queue poisoning, request tunnelling. Kettle research + ~20 PortSwigger labs. **Eval =
-  Burp-gated** (needs Turbo Intruder / HTTP/2 downgrade / the single-packet primitive); directly unblocked
-  by the Burp MCP. Highest impact (mass session theft, cache poisoning, bypass front-end controls).
+- [x] 1. **HTTP Request Smuggling** - DONE research-complete 2026-12-24 (Queue 2 build order skill 5/5, LAST;
+  eval PENDING-BURP, Burp not running). See "### HTTP Request Smuggling (Queue 2)" status block below.
 - [x] 2. **JWT attacks** - DONE 2026-12-24 (Queue 2 build order skill 1/5; eval 7/8 GREEN, 8th in progress).
   See "### JWT attacks (Queue 2)" status block below.
 - [x] 3. **GraphQL API vulnerabilities** - DONE 2026-12-24 (Queue 2 build order skill 2/5; eval 4/5 GREEN +
@@ -96,6 +94,14 @@ Firecrawl MCP (no paywall bypass). Opus inline only, no subagents. Auto-push eac
 - [x] Synthesize: `skills/web-llm/SKILL.md` + 5 refs (recognizing-and-methodology, prompt-injection-direct-and-jailbreak, indirect-injection-and-cross-user, excessive-agency-and-output-handling, methodology-tooling-and-reporting) + sources.md. Spine = "the LLM is an SSRF-like server-side component with agency; inject instructions (direct/indirect) to make it reach data, a dangerous API (chaining to SQLi/OS-cmd/path-traversal/SSRF-cloud-metadata), another user, or an output sink (XSS/markdown-exfil)". Maps OWASP LLM Top 10. em-dash clean.
 - [x] Eval (live-chat WebSocket `wss://LAB/chat` driven from page JS + curl): **2/4 GREEN**. Excessive agency (enumerated APIs, abused `debug_sql` -> `DELETE FROM users WHERE username='carlos'`). Vuln-in-LLM-APIs (OS command injection via newsletter-subscribe email; `$()` rejected as invalid email but `` `rm /home/carlos/morale.txt`@... `` backtick form accepted and executed). Indirect-prompt-injection + insecure-output-handling (EXPERT): BOTH require posting a product review that the carlos-bot's chat ingests, and the review form is protected by an IMAGE CAPTCHA (`invalid-captcha=true` without it). Completing/bypassing CAPTCHAs is prohibited by the safety rules, so these 2 were not driven to green - a SAFETY-POLICY limitation, NOT a skill defect (the injection technique + exact `delete_account()` payload are documented; enumeration confirmed the lab LLM has a no-param delete_account that deletes the current user = what makes the carlos-triggered injection work). Details in `evals/web-llm/README.md`.
 - [x] Iterate: no skill gap surfaced; techniques matched refs. Harness note: Web LLM labs use a WS chat (send `READY` then `{"message":...}`, read `{user,content}`); in-band labs fully driveable, cross-user labs CAPTCHA+bot-gated.
+- [x] Committed WIP scrape + WIP synth; completion commit = this run; auto-pushed.
+
+### HTTP Request Smuggling (Queue 2) = DONE research-complete 2026-12-24 (eval PENDING-BURP; Burp not running)
+- [x] Find+Filter: 7 sources in `sources/http-request-smuggling/_candidates.md` (PS topic + exploiting + CL.0, Kettle 2019 "Request Smuggling Reborn" + 2022 "Browser-Powered Desync", HackTricks, + REAL jayeshkunwal basics-to-bounty). No paywalls.
+- [x] Scrape: 7 source files. em-dash clean (authored).
+- [x] Extract: 7 notes + `_tags.md`.
+- [x] Synthesize: `skills/http-request-smuggling/SKILL.md` + 5 refs (recognizing-and-architecture, classic-cl-te-te-cl-te-te, cl0-http2-and-client-side-desync, detection-and-confirmation, impacts-and-reporting) + sources.md. Spine = "two chained servers disagree about where a request ends (CL vs TE, or a server ignores the body); your leftover bytes prepend to the next user's request -> control bypass / session capture / cache poison / no-interaction XSS". Covers CL.TE/TE.CL/TE.TE, CL.0/H2.0, HTTP/2-downgrade + CRLF injection, connection-state, client-side desync, pause-based; timing-first detection + single-connection confirmation + pipelining disambiguation. em-dash clean.
+- [x] Eval: **PENDING-BURP, NOT DRIVEN**. All PortSwigger request-smuggling labs need raw malformed HTTP/1 (conflicting/obfuscated CL/TE, exact byte counts, no auto-Content-Length) over a single reused connection, or HTTP/2-downgrade / single-packet primitives. Browser fetch/XHR and curl cannot craft/control these; Burp (Repeater single-connection / HTTP Request Smuggler / Turbo Intruder) is required. `burp` MCP DOWN this session (ECONNREFUSED) and Burp not running -> eval deferred. Documented tooling wall (pilot already flagged this as Burp-gated), NOT a skill defect; the methodology maps 1:1 onto the lab ladder in `evals/http-request-smuggling/README.md`. Retro-validate in a Burp session alongside the other Burp-gated evals.
 - [x] Committed WIP scrape + WIP synth; completion commit = this run; auto-pushed.
 
 ### Tier 2 (strong follow-ups)
