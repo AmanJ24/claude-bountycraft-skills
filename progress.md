@@ -28,6 +28,64 @@ User is away ~12h and UNREACHABLE. Keep working across usage-limit resets until 
 **Eval-pending list (skills shipped research-complete, user to run/finish evals on return):**
 - Insecure Deserialization (item 4/10): all 10 PortSwigger labs are session-COOKIE-based; the Claude-in-Chrome extension disables document.cookie (read+write) and fetch can't set Cookie, so the serialized blob can't be tampered/injected in-agent; gadget-chain labs also need ysoserial/phpggc/phar. Drive via Burp (edit the session cookie) + ysoserial/phpggc. Methodology validated against sources; NOT a skill defect.
 
+## QUEUE 2 - expansion (planned 2026-12-23, after the 10-item pilot queue completed)
+
+Pilot queue done (18 skills shipped). Queue 2 extends coverage to high-bounty web classes that are
+distinct from the existing skills, have real disclosed writeups, AND have PortSwigger labs (so evals are
+possible). Same per-skill pipeline as the shipped skills (Find -> Filter -> Scrape ~15-20 -> Extract ->
+SKILL.md + 5 refs + sources.md -> Eval -> Iterate -> commit + push). Paraphrase never copy; em-dash clean;
+quality bar = expert-lab + real-world (`memory/skill-quality-bar.md`); eval only the hard/EXPERT labs
+(`memory/eval-focus-hard-labs.md`).
+
+**Burp dependency:** building a skill (research + synthesis) needs NO Burp and NO live labs; only the eval
+step does. The Burp MCP server (added 2026-11-17) unblocks the eval walls documented below - Request
+Smuggling (single-packet/Turbo Intruder), OOB/Collaborator labs, blind SQLi/cookie labs, Race single-packet.
+Start Burp Suite with the MCP extension before any Burp-gated eval or retro-validation.
+
+### Tier 1 (highest value - do first)
+- [ ] 1. **HTTP Request Smuggling** - CL.TE / TE.CL / TE.TE, CL.0, client-side desync, browser-powered
+  desync, response queue poisoning, request tunnelling. Kettle research + ~20 PortSwigger labs. **Eval =
+  Burp-gated** (needs Turbo Intruder / HTTP/2 downgrade / the single-packet primitive); directly unblocked
+  by the Burp MCP. Highest impact (mass session theft, cache poisoning, bypass front-end controls).
+- [ ] 2. **JWT attacks** - alg=none, unverified signature, weak HMAC secret (hashcat), RS256->HS256 key
+  confusion, `jwk`/`jku`/`kid` header injection (path traversal / SSRF), JWT in cookie/Authorization.
+  ~8 PortSwigger labs, in-band driveable (self-eval without Burp). Distinct from access-control's lighter
+  JWT cross-ref; deeper gadget + attack coverage here.
+- [ ] 3. **GraphQL API vulnerabilities** - introspection / suggestions, access-control + IDOR via GraphQL,
+  alias-based batching brute-force / rate-limit bypass, injection pass-through, CSRF (method/content-type),
+  DoS (deep/circular queries). PortSwigger topic + labs, mostly in-band driveable.
+- [ ] 4. **OAuth 2.0 / OIDC** - `redirect_uri` validation flaws -> code/token theft -> ATO, missing/weak
+  `state` (CSRF), flawed scope, implicit-flow token leak, SSRF via OIDC request_uri/JKU, account linking.
+  PortSwigger labs; some victim-bot/exploit-server driven (driveable), some may need Collaborator.
+- [ ] 5. **Web LLM attacks** - direct + indirect prompt injection, insecure output handling (XSS/SQLi via
+  LLM output), excessive agency / tool abuse, training-data + API-key leakage. PortSwigger "Web LLM attacks"
+  labs; current + growing bounty surface. Cross-ref xss/ssrf for the downstream sink.
+
+### Tier 2 (strong follow-ups)
+- [ ] 6. **Web Cache Deception** - the twin of `web-cache-poisoning`: path-confusion (`/account/profile/
+  wcd.css`, path-param/delimiter tricks) to make a shared cache store a VICTIM's authenticated page for the
+  attacker to read. PortSwigger topic + labs. Natural pairing; cross-ref web-cache-poisoning.
+- [ ] 7. **WebSockets** - cross-site WebSocket hijacking (CSWSH), message tampering -> XSS/SQLi, missing
+  origin check. PortSwigger labs (exploit-server driven, driveable).
+- [ ] 8. **Host header attacks** - password-reset poisoning, web-cache/routing abuse, auth bypass, SSRF via
+  Host/X-Forwarded-Host, connection-state attacks. Overlaps WCP/SSRF but distinct; PortSwigger labs.
+- [ ] 9. **DOM-based (beyond XSS)** - DOM clobbering, DOM-based open redirect, cookie-manipulation, link
+  manipulation, web-message bugs. PortSwigger "DOM-based vulnerabilities" labs. Cross-ref xss/prototype-
+  pollution (shares the source->sink DOM model).
+
+### Tier 3 (round out coverage)
+- [ ] 10. **Clickjacking** - frame-busting bypass, UI redress + prefilled-form, multistep. PortSwigger labs.
+- [ ] 11. **Information disclosure** - verbose errors, source/backup/temp files, debug endpoints, version
+  leakage, git/`.DS_Store`/swagger exposure. PortSwigger labs; lower severity, high frequency.
+- [ ] 12. **API security / mass assignment (consolidation)** - OWASP API Top 10 angle: BOLA/BFLA (cross-ref
+  idor/access-control), mass assignment / autobinding, excessive data exposure, improper inventory. Could be
+  a consolidation skill tying the API-layer threads together rather than a brand-new class.
+
+**Suggested first build:** JWT or GraphQL (fully in-band -> self-eval without Burp). Request Smuggling is
+the highest-value but its eval is Burp-gated, so pair it with a Burp session. Retro-validation of the
+pilot's Burp-gated/harness-walled evals (Insecure Deser 0/10, blind SQLi, Race single-packet, SSRF/XXE/
+OS-cmd-inj OOB, WCP cache-key-injection/normalization/fat-GET) runs in the same Burp sessions.
+
 ## Environment
 - [x] Directory layout created (sources/, extracted/, skills/, evals/, templates/)
 - [x] Templates: source, extraction, SKILL, eval
