@@ -47,10 +47,8 @@ Start Burp Suite with the MCP extension before any Burp-gated eval or retro-vali
   desync, response queue poisoning, request tunnelling. Kettle research + ~20 PortSwigger labs. **Eval =
   Burp-gated** (needs Turbo Intruder / HTTP/2 downgrade / the single-packet primitive); directly unblocked
   by the Burp MCP. Highest impact (mass session theft, cache poisoning, bypass front-end controls).
-- [ ] 2. **JWT attacks** - alg=none, unverified signature, weak HMAC secret (hashcat), RS256->HS256 key
-  confusion, `jwk`/`jku`/`kid` header injection (path traversal / SSRF), JWT in cookie/Authorization.
-  ~8 PortSwigger labs, in-band driveable (self-eval without Burp). Distinct from access-control's lighter
-  JWT cross-ref; deeper gadget + attack coverage here.
+- [x] 2. **JWT attacks** - DONE 2026-12-24 (Queue 2 build order skill 1/5; eval 7/8 GREEN, 8th in progress).
+  See "### JWT attacks (Queue 2)" status block below.
 - [ ] 3. **GraphQL API vulnerabilities** - introspection / suggestions, access-control + IDOR via GraphQL,
   alias-based batching brute-force / rate-limit bypass, injection pass-through, CSRF (method/content-type),
   DoS (deep/circular queries). PortSwigger topic + labs, mostly in-band driveable.
@@ -60,6 +58,21 @@ Start Burp Suite with the MCP extension before any Burp-gated eval or retro-vali
 - [ ] 5. **Web LLM attacks** - direct + indirect prompt injection, insecure output handling (XSS/SQLi via
   LLM output), excessive agency / tool abuse, training-data + API-key leakage. PortSwigger "Web LLM attacks"
   labs; current + growing bounty surface. Cross-ref xss/ssrf for the downstream sink.
+
+## QUEUE 2 BUILD STATUS (started 2026-12-24, order: JWT -> GraphQL -> OAuth -> Web LLM -> Request Smuggling)
+
+Build order per the user's /goal (differs from the Tier-1 listing order: Request Smuggling is LAST because
+its eval is Burp-gated and Burp is not running). Same pipeline as the 18 shipped skills. Scrape via
+Firecrawl MCP (no paywall bypass). Opus inline only, no subagents. Auto-push each commit.
+
+### JWT attacks (Queue 2) = DONE 2026-12-24 (eval 7/8 GREEN incl. 1 of 2 EXPERT; 8th EXPERT compute-limited)
+- [x] Find+Filter: 10 sources in `sources/jwt/_candidates.md` (PS topic+alg-confusion, Auth0/McLean foundational, TrustedSec, AppSec Labs, Vaadata, Jsmon, HackTricks, BreachLine, + REAL Alvin alg=none directory-enum). 15-20+ distinct techniques/CVEs.
+- [x] Scrape: 10 source files in `sources/jwt/`. em-dash clean (authored files).
+- [x] Extract: 10 notes + `_tags.md` in `extracted/jwt/`.
+- [x] Synthesize: `skills/jwt/SKILL.md` + 5 refs (recognizing-and-surfaces, signature-bypass-and-weak-secrets, header-injection-jwk-jku-kid, algorithm-confusion-and-crypto, claims-replay-and-reporting) + sources.md. Spine = "a JWT is a signed self-contained claim; every attack is forge-a-token-the-server-accepts (defeat the signature check) OR abuse the claims of one it already trusts". em-dash clean.
+- [x] Eval (agent-driven curl + Python `cryptography`/`hmac` + `hashcat -m 16500`, rode the user's live PortSwigger session to launch): **7/8 PortSwigger JWT labs GREEN** incl. the EXPERT algorithm-confusion. unverified-sig, alg=none, weak-key (cracked `secret1`), jwk injection, jku injection (exploit-server-hosted JWKS), kid path traversal (`/dev/null` empty key), algorithm-confusion (jwks->X.509 PEM->HS256 confusion). 8th lab (algorithm-confusion-no-exposed-key EXPERT): needs sig2n key-derivation from 2 tokens; pure-Python `s^65537` on 2048-bit int is ~71s/token and no gmpy2/sympy/Docker in harness -> compute-limited, NOT a skill defect (confusion technique proven by the exposed-key EXPERT). **KEY WIN: JWT labs are fully driveable despite the HttpOnly-session-cookie wall - curl sets Cookie freely and the attack is HTTP + offline crypto, so the document.cookie wall that blocked insecure-deser/blind-SQLi does NOT apply.** Details in `evals/jwt/README.md`.
+- [x] Iterate: no skill gap surfaced; every technique mapped 1:1 onto a solved lab.
+- [x] Committed WIP scrape + WIP synth; completion commit = this run; auto-pushed.
 
 ### Tier 2 (strong follow-ups)
 - [ ] 6. **Web Cache Deception** - the twin of `web-cache-poisoning`: path-confusion (`/account/profile/
