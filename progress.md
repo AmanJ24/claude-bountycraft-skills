@@ -49,9 +49,8 @@ Start Burp Suite with the MCP extension before any Burp-gated eval or retro-vali
   by the Burp MCP. Highest impact (mass session theft, cache poisoning, bypass front-end controls).
 - [x] 2. **JWT attacks** - DONE 2026-12-24 (Queue 2 build order skill 1/5; eval 7/8 GREEN, 8th in progress).
   See "### JWT attacks (Queue 2)" status block below.
-- [ ] 3. **GraphQL API vulnerabilities** - introspection / suggestions, access-control + IDOR via GraphQL,
-  alias-based batching brute-force / rate-limit bypass, injection pass-through, CSRF (method/content-type),
-  DoS (deep/circular queries). PortSwigger topic + labs, mostly in-band driveable.
+- [x] 3. **GraphQL API vulnerabilities** - DONE 2026-12-24 (Queue 2 build order skill 2/5; eval 4/5 GREEN +
+  CSRF vuln/PoC proven). See "### GraphQL (Queue 2)" status block below.
 - [ ] 4. **OAuth 2.0 / OIDC** - `redirect_uri` validation flaws -> code/token theft -> ATO, missing/weak
   `state` (CSRF), flawed scope, implicit-flow token leak, SSRF via OIDC request_uri/JKU, account linking.
   PortSwigger labs; some victim-bot/exploit-server driven (driveable), some may need Collaborator.
@@ -72,6 +71,15 @@ Firecrawl MCP (no paywall bypass). Opus inline only, no subagents. Auto-push eac
 - [x] Synthesize: `skills/jwt/SKILL.md` + 5 refs (recognizing-and-surfaces, signature-bypass-and-weak-secrets, header-injection-jwk-jku-kid, algorithm-confusion-and-crypto, claims-replay-and-reporting) + sources.md. Spine = "a JWT is a signed self-contained claim; every attack is forge-a-token-the-server-accepts (defeat the signature check) OR abuse the claims of one it already trusts". em-dash clean.
 - [x] Eval (agent-driven curl + Python `cryptography`/`hmac` + `hashcat -m 16500`, rode the user's live PortSwigger session to launch): **7/8 PortSwigger JWT labs GREEN** incl. the EXPERT algorithm-confusion. unverified-sig, alg=none, weak-key (cracked `secret1`), jwk injection, jku injection (exploit-server-hosted JWKS), kid path traversal (`/dev/null` empty key), algorithm-confusion (jwks->X.509 PEM->HS256 confusion). 8th lab (algorithm-confusion-no-exposed-key EXPERT): needs sig2n key-derivation from 2 tokens; pure-Python `s^65537` on 2048-bit int is ~71s/token and no gmpy2/sympy/Docker in harness -> compute-limited, NOT a skill defect (confusion technique proven by the exposed-key EXPERT). **KEY WIN: JWT labs are fully driveable despite the HttpOnly-session-cookie wall - curl sets Cookie freely and the attack is HTTP + offline crypto, so the document.cookie wall that blocked insecure-deser/blind-SQLi does NOT apply.** Details in `evals/jwt/README.md`.
 - [x] Iterate: no skill gap surfaced; every technique mapped 1:1 onto a solved lab.
+- [x] Committed WIP scrape + WIP synth; completion commit = this run; auto-pushed.
+
+### GraphQL (Queue 2) = DONE 2026-12-24 (eval 4/5 GREEN; CSRF vuln+PoC proven, victim-bot delivery not registering this session)
+- [x] Find+Filter: 9 sources in `sources/graphql/_candidates.md` (PS topic+all-labs-walkthrough, YesWeHack, HackTricks, OWASP cheat sheet, chs.us, Vaadata, WunderGraph 13-vulns, + REAL Detectify/Bottarini New Relic parameter-smuggling). 2 Medium real writeups were member-only (paywalled) -> listed/skipped.
+- [x] Scrape: 9 source files. em-dash clean (authored).
+- [x] Extract: 9 notes + `_tags.md`.
+- [x] Synthesize: `skills/graphql/SKILL.md` + 5 refs (recognizing-and-discovery, schema-discovery-and-introspection, access-control-idor-and-mass-assignment, batching-dos-csrf-and-injection, methodology-tooling-and-reporting) + sources.md. Spine = "one endpoint, ask for exactly the fields/objects you name; abuse per-field authorization or the request shape (batching/DoS/CSRF)". em-dash clean.
+- [x] Eval (curl + Python, rode the user's live PortSwigger session): **4/5 GREEN** - private-posts (introspect postPassword -> getBlogPost(id:3)), accidental-field-exposure (getUser(id:1) admin creds -> GraphQL-login as admin -> delete carlos), hidden-endpoint (/api GET-only + `__schema`-newline introspection bypass + deleteOrganizationUser), brute-force-bypass (one request, ~95 login aliases -> carlos:ranger). CSRF lab: vuln CONFIRMED (urlencoded changeEmail accepted, no token) + correct auto-submit PoC hosted, but DELIVER_TO_VICTIM registered ZERO victim (10.0.0.x) visits in the exploit-server log across 4 deliveries -> victim-bot not dispatched this session (same class as XXE/OS-cmd-inj OOB victim-delivery; prior CSRF/CORS labs DID solve via deliver on 2026-11-29). NOT a skill defect. Details in `evals/graphql/README.md`.
+- [x] Iterate: no skill gap surfaced; every technique mapped 1:1 onto a lab. DRIVEABILITY note: GraphQL fully curl-driveable (POST JSON/urlencoded to one endpoint); GraphQL login sets a Path=/graphql session cookie so resend it to all paths for /my-account and /admin.
 - [x] Committed WIP scrape + WIP synth; completion commit = this run; auto-pushed.
 
 ### Tier 2 (strong follow-ups)
