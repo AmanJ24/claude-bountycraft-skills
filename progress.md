@@ -153,6 +153,8 @@ Firecrawl MCP (no paywall bypass). Opus inline only, no subagents. Auto-push eac
   manipulation, web-message bugs. PortSwigger "DOM-based vulnerabilities" labs. Cross-ref xss/prototype-
   pollution (shares the source->sink DOM model).
 
+- [x] 7. **WebSockets** - DONE 2026-12-24 (Tier 2 skill 2/4). 6 sources (PS topic + PS CSWSH + OWASP cheat sheet + HackTricks + REAL H1 #535436 Coda/Grammarly CSWSH $800 + CSWSH lab walkthrough), 6 notes + _tags, SKILL.md + 5 refs (recognizing-and-manipulation, message-and-handshake-attacks, cswsh, frameworks-tunneling-dos, methodology-and-reporting) + sources.md. Spine = "WS is untrusted input both ways + a CSRF-able cookie-authenticated handshake not bound by SOP; tamper messages (injection/XSS to other users), tamper the handshake (header/session trust), or hijack cross-site (CSWSH)". Eval: **2/3 GREEN** - manipulate-messages (raw XSS over WS via page JS) + manipulate-handshake (X-Forwarded-For spoof via a RAW PYTHON WS client to bypass the IP ban + WAF-bypass payload `<img src=x onerror = prompt(1)>`, spaces beat the onerror= regex, prompt beats the alert filter). CSWSH not driven (needs Burp Collaborator OOB + victim bot, both down this session; mechanism documented). em-dash clean. Details in `evals/websockets/README.md`. Committed + pushed.
+
 ### Tier 3 (round out coverage)
 - [ ] 10. **Clickjacking** - frame-busting bypass, UI redress + prefilled-form, multistep. PortSwigger labs.
 - [ ] 11. **Information disclosure** - verbose errors, source/backup/temp files, debug endpoints, version
