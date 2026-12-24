@@ -7,9 +7,9 @@
 <br/>
 
 ![Phase](https://img.shields.io/badge/phase-research%20only-7F00FF?style=for-the-badge&logo=bugcrowd&logoColor=white)
-![Skills](https://img.shields.io/badge/skills-18-E100FF?style=for-the-badge)
-![Sources](https://img.shields.io/badge/sources-283-8B5CF6?style=for-the-badge)
-![Notes](https://img.shields.io/badge/extracted%20notes-277-A855F7?style=for-the-badge)
+![Skills](https://img.shields.io/badge/skills-23-E100FF?style=for-the-badge)
+![Sources](https://img.shields.io/badge/sources-324-8B5CF6?style=for-the-badge)
+![Notes](https://img.shields.io/badge/extracted%20notes-318-A855F7?style=for-the-badge)
 ![Validated](https://img.shields.io/badge/validated-PortSwigger%20labs-22C55E?style=for-the-badge&logo=portswigger&logoColor=white)
 
 </div>
@@ -49,6 +49,11 @@ The goal: hand an agent (or a human hunter) a single lean file that teaches how 
 | 🌐 **CORS** | Origin reflection/null/subdomain → ATO | ✅ Complete | `██████████` 100% | 7 | 7 | **1/1 green** (hard driveable) |
 | 🧊 **Web Cache Poisoning** | Unkeyed input / cache-key flaws → mass XSS / DoS | ✅ Complete | `██████████` 100% | 5 | 5 | **4/7 green** (incl. 3 of 4 EXPERT) |
 | 🧬 **Prototype Pollution** | CSPP → DOM XSS, SSPP → RCE | ✅ Complete | `██████████` 100% | 10 | 10 | **8/10 green** (incl. EXPERT) |
+| 🎫 **JWT attacks** | alg=none / weak secret / key confusion / jwk·jku·kid | ✅ Complete | `██████████` 100% | 10 | 10 | **7/8 green** (incl. EXPERT) |
+| 🔗 **GraphQL** | introspection / IDOR / batching / CSRF | ✅ Complete | `██████████` 100% | 9 | 9 | **4/5 green** + CSRF proven |
+| 🪪 **OAuth 2.0 / OIDC** | redirect_uri theft / state CSRF / token substitution | ✅ Complete | `██████████` 100% | 8 | 8 | 1/5 green + chain proven |
+| 🤖 **Web LLM attacks** | prompt injection / excessive agency / output handling | ✅ Complete | `██████████` 100% | 7 | 7 | **2/4 green** (2 CAPTCHA-gated) |
+| 🔀 **HTTP Request Smuggling** | CL.TE/TE.CL/TE.TE / CL.0 / client-side desync | ✅ Research-complete | `██████████` 100% | 7 | 7 | eval pending (Burp) |
 
 <sub>Lab results are PortSwigger labs driven end to end. "proven" / "technique proven" means the method was demonstrated but the final green banner was blocked by a harness limit (out of band callbacks, the single packet attack, or JS execution timeouts), not by a gap in the skill. Details live in each skill's `evals/` folder.</sub>
 
@@ -108,6 +113,11 @@ pie showData
     "CORS" : 7
     "Web Cache Poisoning" : 5
     "Prototype Pollution" : 10
+    "JWT" : 10
+    "GraphQL" : 9
+    "OAuth / OIDC" : 8
+    "Web LLM" : 7
+    "HTTP Request Smuggling" : 7
 ```
 
 ---
@@ -191,6 +201,16 @@ gantt
     CORS :done, 0, 1
     Web Cache Poisoning :done, 0, 1
     Prototype Pollution :done, 0, 1
+    JWT attacks :done, 0, 1
+    GraphQL :done, 0, 1
+    OAuth 2.0 / OIDC :done, 0, 1
+    Web LLM attacks :done, 0, 1
+    HTTP Request Smuggling (eval Burp-pending) :done, 0, 1
+    section Next (Queue 2 Tier 2)
+    Web Cache Deception :active, 0, 1
+    WebSockets / CSWSH :active, 0, 1
+    Host header attacks :active, 0, 1
+    DOM-based vulnerabilities :active, 0, 1
 ```
 
 **Phase 2 and 3 (future, gated):** assistive mode where a skill suggests an exact request for a human to fire manually, then a tightly controlled semi autonomous mode where the target is passed in explicitly each run, a scope file is checked before anything fires, and hard rate limits apply. Not built unless deliberately requested.
