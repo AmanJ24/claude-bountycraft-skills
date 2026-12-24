@@ -141,9 +141,10 @@ Firecrawl MCP (no paywall bypass). Opus inline only, no subagents. Auto-push eac
 - [x] Committed WIP scrape + WIP synth; completion commit = this run; auto-pushed.
 
 ### Tier 2 (strong follow-ups)
-- [ ] 6. **Web Cache Deception** - the twin of `web-cache-poisoning`: path-confusion (`/account/profile/
-  wcd.css`, path-param/delimiter tricks) to make a shared cache store a VICTIM's authenticated page for the
-  attacker to read. PortSwigger topic + labs. Natural pairing; cross-ref web-cache-poisoning.
+
+### QUEUE 2 TIER 2 build (started 2026-12-24, after Tier 1): order Web Cache Deception -> WebSockets -> Host header -> DOM-based. README updated to 23 skills first (user request). Retro-validation stays PENDING.
+
+- [x] 6. **Web Cache Deception** - DONE 2026-12-24 (Tier 2 skill 1/4). 6 sources (PS topic + Omer Gil foundational + PayloadPlayground + Doyhenard "Gotta cache em all" + PayloadsAllTheThings + REAL lab walkthrough), 6 notes + _tags, SKILL.md + 5 refs (recognizing-and-surfaces, discrepancies-and-delimiters, detection-and-cdn-specifics, arbitrary-wcd-and-poisoning, reporting-and-prevention) + sources.md. Spine = "cache keys a URL as a static asset but the origin routes it to an authenticated page; the seam is path-mapping/delimiter/delimiter-decoding/normalization". Eval: **mechanism PROVEN end-to-end on my own account** via curl (`/my-account;wcdtest.js` -> origin strips `;`, returns my account page, x-cache miss->hit, max-age=30 = authenticated page cached under a .js URL); green banner needs exploit-server deliver-to-victim to cache CARLOS's page and the **victim bot was down this session** (0 victim hits; same wall as OAuth/GraphQL this run), NOT a skill defect. em-dash clean. Details in `evals/web-cache-deception/README.md`. Committed + pushed.
 - [ ] 7. **WebSockets** - cross-site WebSocket hijacking (CSWSH), message tampering -> XSS/SQLi, missing
   origin check. PortSwigger labs (exploit-server driven, driveable).
 - [ ] 8. **Host header attacks** - password-reset poisoning, web-cache/routing abuse, auth bypass, SSRF via
