@@ -7,9 +7,9 @@
 <br/>
 
 ![Phase](https://img.shields.io/badge/phase-research%20only-7F00FF?style=for-the-badge&logo=bugcrowd&logoColor=white)
-![Skills](https://img.shields.io/badge/skills-23-E100FF?style=for-the-badge)
-![Sources](https://img.shields.io/badge/sources-324-8B5CF6?style=for-the-badge)
-![Notes](https://img.shields.io/badge/extracted%20notes-318-A855F7?style=for-the-badge)
+![Skills](https://img.shields.io/badge/skills-27-E100FF?style=for-the-badge)
+![Sources](https://img.shields.io/badge/sources-350-8B5CF6?style=for-the-badge)
+![Notes](https://img.shields.io/badge/extracted%20notes-342-A855F7?style=for-the-badge)
 ![Validated](https://img.shields.io/badge/validated-PortSwigger%20labs-22C55E?style=for-the-badge&logo=portswigger&logoColor=white)
 
 </div>
@@ -54,6 +54,10 @@ The goal: hand an agent (or a human hunter) a single lean file that teaches how 
 | 🪪 **OAuth 2.0 / OIDC** | redirect_uri theft / state CSRF / token substitution | ✅ Complete | `██████████` 100% | 8 | 8 | 1/5 green + chain proven |
 | 🤖 **Web LLM attacks** | prompt injection / excessive agency / output handling | ✅ Complete | `██████████` 100% | 7 | 7 | **2/4 green** (2 CAPTCHA-gated) |
 | 🔀 **HTTP Request Smuggling** | CL.TE/TE.CL/TE.TE / CL.0 / client-side desync | ✅ Research-complete | `██████████` 100% | 7 | 7 | eval pending (Burp) |
+| 🧁 **Web Cache Deception** | path confusion / delimiters → cache user data | ✅ Complete | `██████████` 100% | 6 | 6 | mechanism proven (victim-gated) |
+| 🔌 **WebSockets / CSWSH** | message & handshake tampering, cross-site hijack | ✅ Complete | `██████████` 100% | 6 | 6 | **2/3 green** (incl. X-Forwarded-For handshake) |
+| 🏠 **Host header attacks** | reset poisoning / routing SSRF / auth bypass | ✅ Complete | `██████████` 100% | 6 | 6 | verified live (OOB/front-end-gated) |
+| 🌲 **DOM-based** | DOM XSS / clobbering / postMessage / open redirect | ✅ Complete | `██████████` 100% | 8 | 6 | **3/3 green** (incl. EXPERT clobbering) |
 
 <sub>Lab results are PortSwigger labs driven end to end. "proven" / "technique proven" means the method was demonstrated but the final green banner was blocked by a harness limit (out of band callbacks, the single packet attack, or JS execution timeouts), not by a gap in the skill. Details live in each skill's `evals/` folder.</sub>
 
@@ -118,6 +122,10 @@ pie showData
     "OAuth / OIDC" : 8
     "Web LLM" : 7
     "HTTP Request Smuggling" : 7
+    "Web Cache Deception" : 6
+    "WebSockets" : 6
+    "Host header" : 6
+    "DOM-based" : 6
 ```
 
 ---
@@ -206,11 +214,10 @@ gantt
     OAuth 2.0 / OIDC :done, 0, 1
     Web LLM attacks :done, 0, 1
     HTTP Request Smuggling (eval Burp-pending) :done, 0, 1
-    section Next (Queue 2 Tier 2)
-    Web Cache Deception :active, 0, 1
-    WebSockets / CSWSH :active, 0, 1
-    Host header attacks :active, 0, 1
-    DOM-based vulnerabilities :active, 0, 1
+    Web Cache Deception :done, 0, 1
+    WebSockets / CSWSH :done, 0, 1
+    Host header attacks :done, 0, 1
+    DOM-based vulnerabilities :done, 0, 1
 ```
 
 **Phase 2 and 3 (future, gated):** assistive mode where a skill suggests an exact request for a human to fire manually, then a tightly controlled semi autonomous mode where the target is passed in explicitly each run, a scope file is checked before anything fires, and hard rate limits apply. Not built unless deliberately requested.
